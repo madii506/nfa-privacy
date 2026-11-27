@@ -2,8 +2,21 @@
   "name": "nfa",
   "private": true,
   "description": "nfa: the privacy layer for agents, on Solana Privacy Rings.",
-  "engines": { "node": "22.x" },
-  "scripts": { "bundle": "sh build.sh", "dev": "node dev/server.cjs", "dev:sample": "MOCK=1 PORT=8971 node dev/server.cjs" },
-  "dependencies": { "@heliuslabs/zolana": "0.8.0-alpha", "@solana/kit": "^8.6.0" },
-  "devDependencies": { "esbuild": "^0.28.2", "three": "0.170.0" }
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "bundle": "sh build.sh",
+    "dev": "node dev/server.cjs",
+    "dev:sample": "MOCK=1 PORT=8971 node dev/server.cjs"
+  },
+  "dependencies": {
+    "@heliuslabs/zolana": "0.8.0-alpha",
+    "@solana/kit": "^8.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "0.170.0",
+    "lenis": "1.3.29"
+  }
 }

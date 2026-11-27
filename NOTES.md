@@ -4,7 +4,7 @@ The privacy layer for agents, on Helius Solana Privacy Rings. The site is static
 
 ## Pages
 
-- `/`: the home page. It has the live 3D hero and eleven sections: the leak, a day in the life, what's public, the rules simulator, the kit, under the hood, the wallet lookup, the live ring, FAQ, and the closing section with the card maker.
+- `/`: the home page. It has the live 3D hero (the ring draws itself, the crew walks out, heads follow the pointer) and these sections: the leak, a day in the life, what's public, ask it anything (a scripted chat), the rules simulator, the kit, under the hood, the wallet lookup (with 30 days of public activity), the live ring (a clock of the last hour, the 24h chart, derived stats, and an inspector for any ring transaction via `/api/tx`), FAQ, and the closing section with the card maker. Smooth scrolling is Lenis, skipped under reduced motion.
 - `/console`: the agent console. An agent key lives in the tab, and the real Privacy Rings SDK gives it a private address. You fund it, then it registers, shields, pays and withdraws, signing everything itself. Your rules apply to every move.
 - `/docs`: the kit, MCP setup, the tools, the rules, what's public, and the limits.
 - `404`.
