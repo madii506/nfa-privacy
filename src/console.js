@@ -29,9 +29,13 @@ async function send(wire, step) {
 // ---------------------------------------------------------------- the systems this page needs, checked live
 async function systems() {
   rpc('getSlot', []).then(s => sys('sRpc', 'ok', 'solana rpc · slot ' + num(s, 0))).catch(() => sys('sRpc', 'bad', 'solana rpc · not answering'));
-  api('config').then(c => sys('sKey', c.keyed ? 'ok' : 'bad', c.keyed ? 'helius key · set' : 'helius key · not set on this site yet')).catch(() => sys('sKey', 'bad', 'helius key · unknown'));
-  try { const m = await rings(); sys('sSdk', 'ok', 'privacy rings SDK · loaded'); m.checkProver().then(ms => sys('sPv', 'ok', `prover attested · ${ms} ms`)).catch(e => sys('sPv', 'bad', 'prover attestation · ' + (/(503|needs)/.test(String(e && e.message)) ? 'needs the helius key' : 'not answering'))); }
-  catch (e) { sys('sSdk', 'bad', 'privacy rings SDK · failed to load'); sys('sPv', 'bad', 'prover attestation · —'); }
+  let keyed = null;
+  try { const c = await api('config'); keyed = !!c.keyed; sys('sKey', keyed ? 'ok' : 'bad', keyed ? 'helius key · set' : 'helius key · not set on this site yet'); } catch (e) { sys('sKey', 'bad', 'helius key · unknown'); }
+  try {
+    const m = await rings(); sys('sSdk', 'ok', 'privacy rings SDK · loaded');
+    if (keyed === false) sys('sPv', 'bad', 'prover attestation · waits for the helius key');
+    else m.checkProver().then(ms => sys('sPv', 'ok', `prover attested · ${ms} ms`)).catch(() => sys('sPv', 'bad', 'prover attestation · not answering'));
+  } catch (e) { sys('sSdk', 'bad', 'privacy rings SDK · failed to load'); sys('sPv', 'bad', 'prover attestation · —'); }
 }
 
 // ---------------------------------------------------------------- 1, 2: the agent and its private address
