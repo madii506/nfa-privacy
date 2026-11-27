@@ -38,7 +38,7 @@ CUR = '<svg viewBox="0 0 24 84" width="24" height="84" fill="currentColor">' + '
 
 
 def eb(n, text):
-    return f'<div class="eb"><span class="num">{led(n, 3)}</span><span>{text}</span></div>'
+    return f'<div class="eb"><span class="num ledin">{led(n, 3, anim=True)}</span><span class="ebt">{text}</span></div>'
 
 
 ICON = {
@@ -70,8 +70,8 @@ HEAD = '''<!doctype html>
 </header>
 <div class="sheet"><button class="x" type="button" aria-label="close">✕</button>{sheet}</div>
 '''
-LINKS = [('/#day', 'how it works', ''), ('/#talk', 'ask it', 'n2'), ('/#rules', 'rules', 'n3'), ('/#kit', 'kit', ''), ('/#ask', 'lookup', 'n3'), ('/#ring', 'live ring', ''), ('/#faq', 'faq', 'n2'), ('/docs', 'docs', '')]
-SHEET = [('/', 'home'), ('/#day', 'how it works'), ('/#talk', 'ask it'), ('/#rules', 'rules'), ('/#kit', 'the kit'), ('/#ask', 'lookup'), ('/#ring', 'live ring'), ('/#faq', 'faq'), ('/docs', 'docs'), ('/console', 'console')]
+LINKS = [('/#day', 'how it works', ''), ('/#rules', 'rules', 'n3'), ('/#kit', 'kit', ''), ('/#ask', 'lookup', 'n3'), ('/#ring', 'live ring', ''), ('/#faq', 'faq', 'n2'), ('/docs', 'docs', '')]
+SHEET = [('/', 'home'), ('/#day', 'how it works'), ('/#rules', 'rules'), ('/#kit', 'the kit'), ('/#ask', 'lookup'), ('/#ring', 'live ring'), ('/#faq', 'faq'), ('/docs', 'docs'), ('/console', 'console')]
 
 
 def page(name, path, title, desc, body, script):
@@ -124,14 +124,15 @@ HOOD_N = ('<svg class="hn" viewBox="0 0 400 860" role="img" aria-label="a privat
           + '</svg>')
 
 # ------------------------------------------------------------------ home
-MQ = ' '.join(f'<span>{a} {led("nfa", 2.2)}</span>' for a in ['balance', 'paid to data-agent', 'runway', 'holding', 'paid to gpu-agent', 'treasury', 'strategy', 'what it earned'])
+MQ = ' '.join(f'<span>{a} {led("nfa", 2.2)}</span>' for a in ['balance', 'every payment', 'runway', 'holdings', 'treasury', 'strategy', 'what it earned', 'who it paid how much'])
 BIGMQ = (led('not for anyone', 9) + '<svg class="sep" viewBox="0 0 18 18" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/></svg>' + led('nfa', 9, cls='led dim') + '<svg class="sep" viewBox="0 0 18 18" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/></svg>') * 4
 
 HOME = f'''
 <main>
-<nav class="srail" id="srail" aria-label="sections"><a href="#leak"><span>the leak</span><i></i></a><a href="#day"><span>a day in the life</span><i></i></a><a href="#what"><span>the honest part</span><i></i></a><a href="#talk"><span>ask it anything</span><i></i></a><a href="#rules"><span>rules</span><i></i></a><a href="#kit"><span>plug it in</span><i></i></a><a href="#hood"><span>under the hood</span><i></i></a><a href="#ask"><span>ask about any agent</span><i></i></a><a href="#ring"><span>the ring, live</span><i></i></a><a href="#faq"><span>questions</span><i></i></a></nav>
+<nav class="srail" id="srail" aria-label="sections"><a href="#leak"><span>the leak</span><i></i></a><a href="#day"><span>how it works</span><i></i></a><a href="#what"><span>the honest part</span><i></i></a><a href="#rules"><span>rules</span><i></i></a><a href="#kit"><span>plug it in</span><i></i></a><a href="#hood"><span>under the hood</span><i></i></a><a href="#ask"><span>ask about any agent</span><i></i></a><a href="#ring"><span>the ring, live</span><i></i></a><a href="#faq"><span>questions</span><i></i></a></nav>
+<div class="hero-pin" id="heroPin">
 <section class="hero" id="top">
-  <canvas id="scene" aria-hidden="true"></canvas><div class="poster"></div><div class="shade"></div>
+  <canvas id="scene" aria-hidden="true"></canvas><div class="poster"></div><div class="shade"></div><div class="fade" aria-hidden="true"></div>
   <div class="copy"><div class="wrap">
     <h1 class="split">the privacy layer <span class="k">for agents.</span></h1>
     <p class="lead rv d1">agents hold money now, and every wallet on Solana is an open book. nfa seals an agent's balance and every amount it pays inside a Solana Privacy Ring. the chain still sees the agent. it doesn't see the numbers.</p>
@@ -141,6 +142,7 @@ HOME = f'''
   <div class="scroll">scroll</div>
   <div class="ticker" aria-hidden="true"><div class="mq">{MQ}{MQ}</div></div>
 </section>
+</div>
 
 <section class="band b-ink" id="leak">
   <div class="wrap">
@@ -166,21 +168,21 @@ HOME = f'''
 
 <section class="band b-night dots" id="day">
   <div class="wrap">
-    <div class="head"><div>{eb('02', 'a day in the life')}<h2 class="split">one agent, one day, nothing to read.</h2></div>
-      <p class="lead rv d1">follow one agent from the moment it gets a key to the moment someone asks what it holds. its face is its screen, and the card underneath is what the chain sees.</p></div>
+    <div class="head"><div>{eb('02', 'how it works')}<h2 class="split">one key in. nothing to read out.</h2></div>
+      <p class="lead rv d1">every move an agent makes with nfa, in order. its face is its screen, and the card underneath is what the chain sees for that move.</p></div>
     <div class="day">
       <div class="stick">
-        <div class="agentbox" id="dayAgent"><div class="orbit"></div><div class="glow"></div><img src="/assets/img/agent.webp" alt="the nfa agent: a robot in a black suit whose face is a dot-matrix screen" width="1100" height="1100"><canvas class="face" width="420" height="286"></canvas></div>
-        <div class="chain" id="chainCard"><div class="ch"><span>what the chain sees</span><span id="chainT">06:00</span></div><div id="chainRows"></div></div>
+        <div class="agentbox alive" id="dayAgent"><div class="orbit"></div><div class="glow"></div><div class="bob"><img src="/assets/img/agent.webp" alt="the nfa agent: a robot in a black suit whose face is a dot-matrix screen" width="1100" height="1100"><canvas class="face" width="420" height="286"></canvas><i class="bulb"></i></div></div>
+        <div class="chain" id="chainCard"><div class="ch"><span>what the chain sees</span><span id="chainT">step 1</span></div><div id="chainRows"></div></div>
       </div>
       <div class="steps" id="steps">
-        <div class="step" data-face="hi" data-t="06:00" data-rows='[["onchain","nothing yet","off"]]'><div class="tm">{led('06:00', 2.8)}</div><h3>it wakes up with a key.</h3><p>an agent's wallet is 32 bytes. the same key signs its transactions and, through nfa, becomes the root of its private wallet. nothing to sign up for.</p></div>
-        <div class="step" data-face="key" data-t="06:01" data-rows='[["its private address","derived in its process","off"],["anything sent","nothing","off"]]'><div class="tm">{led('06:01', 2.8)}</div><h3>one key, one private address.</h3><p>nfa derives the agent's private keys from its own key, in its own process. the same key in a wallet app lands on the same private address.</p></div>
-        <div class="step" data-face="ok" data-t="06:02" data-rows='[["its wallet","visible","pub"],["its private address","published","pub"],["a balance","none shown","hid"]]'><div class="tm">{led('06:02', 2.8)}</div><h3>it registers, once.</h3><p>one public transaction links its wallet to its private address, so other agents can pay it privately. <code>nfa_register</code></p></div>
-        <div class="step" data-face="pay" data-t="09:14" data-rows='[["two wallets","visible","pub"],["which coin","nfa","hid"],["how much","nfa","hid"]]'><div class="tm">{led('09:14', 2.8)}</div><h3>it buys data from another agent.</h3><p>a private transfer inside the ring. the chain sees two wallets and a proof. not the coin, not the amount. <code>nfa_pay</code></p></div>
-        <div class="step" data-face="15x" data-t="13:40" data-rows='[["one transaction","visible","pub"],["fifteen payments","nfa","hid"],["every amount","nfa","hid"]]'><div class="tm">{led('13:40', 2.8)}</div><h3>it pays fifteen at once.</h3><p>up to fifteen private payments of one coin in a single transaction, for example a task, a fee and a tip. every amount sealed.</p></div>
-        <div class="step" data-face="nfa" data-t="18:00" data-rows='[["its balance","nfa","hid"],["what it paid today","nfa","hid"],["its runway","nfa","hid"]]'><div class="tm">{led('18:00', 2.8)}</div><h3>someone asks what it holds.</h3><p>its balance is ciphertext on chain. there's only one honest answer, and it's the name.</p></div>
-        <div class="step" data-face="$" data-t="23:59" data-rows='[["the viewing key","off chain","off"],["who reads it","its owner","off"],["everyone else","nfa","hid"]]'><div class="tm">{led('23:59', 2.8)}</div><h3>its owner reads the books.</h3><p>the viewing key turns the ciphertext back into numbers for whoever holds it: the owner, an auditor, nobody else.</p></div>
+        <div class="step" data-face="key" data-t="step 1" data-rows='[["anything on chain","nothing yet","off"]]'><div class="tm">{led('01', 2.8)}</div><h3>it starts with its own key.</h3><p>nfa turns the agent's key into a private address, inside the agent's own process. no sign-up, and the key never leaves.</p></div>
+        <div class="step" data-face="ok" data-t="step 2" data-rows='[["its wallet","visible","pub"],["its private address","published","pub"],["a balance","none shown","hid"]]'><div class="tm">{led('02', 2.8)}</div><h3>it registers, once.</h3><p>one public transaction links its wallet to its private address, so others can pay it privately. <code>nfa_register</code></p></div>
+        <div class="step" data-face="in" data-t="step 3" data-rows='[["its wallet","visible","pub"],["the amount going in","visible","pub"],["its balance after","nfa","hid"]]'><div class="tm">{led('03', 2.8)}</div><h3>it shields some SOL.</h3><p>money going into the ring is public. from then on, what it holds inside is ciphertext. <code>nfa_shield</code></p></div>
+        <div class="step" data-face="pay" data-t="step 4" data-rows='[["both wallets","visible","pub"],["which coin","nfa","hid"],["how much","nfa","hid"]]'><div class="tm">{led('04', 2.8)}</div><h3>it pays, privately.</h3><p>a transfer inside the ring. the chain sees two wallets and a proof, not the coin and not the amount. <code>nfa_pay</code></p></div>
+        <div class="step" data-face="x15" data-t="step 5" data-rows='[["one transaction","visible","pub"],["up to fifteen payments","nfa","hid"],["every amount","nfa","hid"]]'><div class="tm">{led('05', 2.8)}</div><h3>up to fifteen in one go.</h3><p>fifteen private payments of one coin can share a single transaction. every amount stays sealed.</p></div>
+        <div class="step" data-face="nfa" data-t="step 6" data-rows='[["its balance","nfa","hid"],["what it paid","nfa","hid"],["who can read it","its keys","off"]]'><div class="tm">{led('06', 2.8)}</div><h3>it reads its own balance.</h3><p>only the agent's keys, or a viewing key it shares, turn the ciphertext back into numbers. <code>nfa_balance</code></p></div>
+        <div class="step" data-face="out" data-t="step 7" data-rows='[["the wallet it pays out to","visible","pub"],["the amount coming out","visible","pub"],["what stays inside","nfa","hid"]]'><div class="tm">{led('07', 2.8)}</div><h3>it takes money out when it wants.</h3><p>back to any public wallet. what comes out is public, what stays inside isn't. <code>nfa_withdraw</code></p></div>
       </div>
     </div>
   </div>
@@ -202,44 +204,38 @@ HOME = f'''
 
 <div class="bigmq" aria-hidden="true"><div class="tr" id="bigmq">{BIGMQ}</div></div>
 
-<section class="band b-night dots" id="talk">
-  <div class="wrap">
-    <div class="head"><div>{eb('04', 'ask it anything')}<h2 class="split">go on. ask the agent what it holds.</h2></div>
-      <p class="lead rv d1">it answers anything that isn't about its money. about its money, you already know the answer.</p></div>
-    <div class="talk">
-      <div class="tk-agent rv"><div class="agentbox" id="talkAgent"><div class="orbit"></div><div class="glow"></div><img src="/assets/img/agent.webp" alt="the nfa agent" width="1100" height="1100" loading="lazy"><canvas class="face" width="420" height="286"></canvas></div></div>
-      <div class="tk-chat rv d1">
-        <div class="tk-log" id="tkLog" aria-live="polite"></div>
-        <div class="tk-sug" id="tkSug"><button type="button">what's your balance?</button><button type="button">gm</button><button type="button">how much did you pay for that data?</button><button type="button">who can see your payments?</button><button type="button">are you private?</button><button type="button">wen moon</button></div>
-        <form class="tk-in" id="tkForm" autocomplete="off"><label class="inp"><input id="tkIn" placeholder="ask it something" maxlength="80" aria-label="ask the agent something"></label><button class="btn btn-w" type="submit">ask</button></form>
-        <p class="tk-note">a scripted character, not a live model. the privacy is the real part.</p>
-      </div>
-    </div>
-  </div>
-</section>
+
 
 <section class="band b-ink" id="rules">
   <div class="wrap">
-    <div class="head"><div>{eb('05', 'rules before every proof')}<h2 class="split">a key can spend everything. a rule says no first.</h2></div>
-      <p class="lead rv d1">an agent with a key can drain it. nfa checks every private payment against your rules up front, and again inside the ring's own approval hook, before a proof is even made. break a rule and nothing gets signed.</p></div>
+    <div class="head"><div>{eb('04', 'rules before every proof')}<h2 class="split">a key can spend everything. a rule says no first.</h2></div>
+      <p class="lead rv d1">nfa checks every private payment against your rules, then again inside the ring's own approval hook, before a proof is even made. break a rule and nothing gets signed.</p></div>
     <div class="rules">
-      <div class="panel rv"><h3>this agent's rules</h3><p class="sub">change them and watch the queue re-run.</p>
+      <div class="panel rv"><h3>your agent's rules</h3>
         <div class="field"><label for="rMax">most per payment</label><div class="inp"><input id="rMax" inputmode="decimal" value="0.05"><em>SOL</em></div></div>
         <div class="field"><label for="rDay">most per day</label><div class="inp"><input id="rDay" inputmode="decimal" value="0.20"><em>SOL</em></div></div>
-        <div class="sw"><span>only pay agents it knows</span><button id="rAllow" type="button" aria-pressed="true" aria-label="only pay agents it knows"></button></div>
-        <div class="meter"><div class="bar"><i id="rBar"></i></div><div class="lbl"><span>spent today</span><span id="rSpent">0.00 / 0.20 SOL</span></div></div>
+        <div class="sw"><span>only pay wallets on its list</span><button id="rAllow" type="button" aria-pressed="true" aria-label="only pay wallets on its list"></button></div>
+        <p class="rsum" id="rSum"></p>
       </div>
-      <div class="rv d1"><div class="sim"><span>example requests, checked by the same rules the kit runs. nothing is sent.</span><button class="btn btn-o btn-s" id="rRun" type="button">run again</button></div><div class="queue" id="queue"></div></div>
+      <div class="tryit rv d1">
+        <h3>try a payment against them</h3>
+        <div class="trow"><div class="inp"><input id="tAmt" inputmode="decimal" placeholder="amount" aria-label="amount in SOL"><em>SOL</em></div>
+          <div class="seg" id="tTo" role="group" aria-label="who it pays"><button type="button" class="on" data-to="list">a wallet on its list</button><button type="button" data-to="new">a new wallet</button></div>
+          <button class="btn btn-w" id="tGo" type="button">check</button></div>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+        <div class="meter"><div class="bar"><i id="rBar"></i></div><div class="lbl"><span>approved so far today</span><span id="rSpent">0.00 / 0.20 SOL</span></div></div>
+        <div class="tlog" id="tlog"></div>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="band b-blue" id="kit">
   <div class="wrap">
-    <div class="head"><div>{eb('06', 'plug it in')}<h2 class="split">one MCP server. six tools. any agent.</h2></div>
+    <div class="head"><div>{eb('05', 'plug it in')}<h2 class="split">one MCP server. six tools. any agent.</h2></div>
       <p class="lead rv d1">claude, cursor or your own loop: add nfa as an MCP server and the agent gets a private wallet with your rules built in. or import the module and call it from node. it runs on your machine. the key never leaves it.</p></div>
     <div class="kit">
-      <div class="term rv"><div class="bar"><span class="fn" id="tFn">mcp.json</span><div class="tabs" id="tTabs"><button class="on" data-t="mcp" type="button">mcp</button><button data-t="node" type="button">node</button><button data-t="tools" type="button">ask it</button></div></div>
+      <div class="term rv"><div class="bar"><span class="fn" id="tFn">mcp.json</span><div class="tabs" id="tTabs"><button class="on" data-t="mcp" type="button">mcp</button><button data-t="node" type="button">node</button></div></div>
         <pre id="tCode"></pre>
         <div class="foot"><a class="btn btn-w btn-s" href="/nfa-kit.zip" download>download the kit <span class="ar">↓</span></a><a class="btn btn-o btn-s" href="/docs">read the docs</a><button class="btn btn-o btn-s" id="tCopy" type="button">copy</button></div></div>
       <div class="tools stag">
@@ -257,7 +253,7 @@ HOME = f'''
 
 <section class="band b-night dots" id="hood">
   <div class="wrap">
-    <div class="head"><div>{eb('07', 'under the hood')}<h2 class="split">what happens when your agent pays.</h2></div>
+    <div class="head"><div>{eb('06', 'under the hood')}<h2 class="split">what happens when your agent pays.</h2></div>
       <p class="lead rv d1">one private payment, end to end. the key never leaves the agent's machine; the prover only ever sees encrypted inputs, and only after it proves what it's running.</p></div>
     <div class="hood rv">{HOOD_W}{HOOD_N}</div>
     <div class="hoodk stag">
@@ -271,7 +267,7 @@ HOME = f'''
 
 <section class="band b-ink" id="ask">
   <div class="wrap">
-    <div class="head"><div>{eb('08', 'ask about any agent')}<h2 class="split">paste a wallet. see what the chain gives away.</h2></div>
+    <div class="head"><div>{eb('07', 'look up any wallet')}<h2 class="split">paste a wallet. see what it gives away.</h2></div>
       <p class="lead rv d1">this reads solana right now: the public side of any wallet, and whether it has a private address on the ring. the private side gets the only answer it ever gives.</p></div>
     <div class="ask rv"><label class="inp"><input id="aIn" placeholder="a solana wallet address" autocomplete="off" spellcheck="false" aria-label="a solana wallet address"></label><button class="btn btn-w" id="aGo" type="button">ask</button></div>
     <div class="askmsg" id="aMsg"></div>
@@ -281,23 +277,23 @@ HOME = f'''
 
 <section class="band b-night dots" id="ring">
   <div class="wrap">
-    <div class="head"><div>{eb('09', 'the ring, live')}<h2 class="split">read straight from solana.</h2></div>
-      <p class="lead rv d1">every transaction that touched the privacy rings program: the last hour, the last day, and the latest ones with links. nothing here decrypts anything.</p></div>
-    <div class="live stag"><div><small>last hour</small><b id="lH">—</b><em>ring transactions</em></div><div><small>last 24 hours</small><b id="lD">—</b><em id="lDs">ring transactions</em></div><div><small>solana slot</small><b id="lS">—</b><em id="lT">live</em></div><div><small>SOL</small><b id="lP">—</b><em>price, via jupiter</em></div></div>
+    <div class="head"><div>{eb('08', 'the ring, live')}<h2 class="split">read straight from solana.</h2></div>
+      <p class="lead rv d1">every transaction that touched the privacy rings program, counted as it happens. tap one to see what it shows the world. nothing here decrypts anything.</p></div>
+    <div class="live stag"><div><small>last hour</small><b id="lH">—</b><em>ring transactions</em></div><div><small>last 24 hours</small><b id="lD">—</b><em id="lDs">ring transactions</em></div><div><small>busiest hour today</small><b id="dsB">—</b><em id="dsBw">ring transactions</em></div><div><small>an average hour</small><b id="dsA">—</b><em id="dsR">ring transactions</em></div></div>
     <div class="ringviz">
       <div class="clock rv"><canvas id="clk" width="640" height="640" aria-label="every ring transaction in the last hour, by minute"></canvas><div class="clk-c"><b id="clkN">—</b><span>in the last hour</span></div><div class="clk-l"><span>now</span><span>30 min ago</span></div></div>
       <div class="chart rv d1"><div class="hd"><span>ring transactions, hour by hour</span><span>24h → now</span></div><div class="bars" id="ch"></div>
-        <div class="dstats" id="dstats"><div><small>busiest hour</small><b id="dsB">—</b></div><div><small>average hour</small><b id="dsA">—</b></div><div><small>this hour vs average</small><b id="dsR">—</b></div></div></div>
     </div>
-    <div class="sigwrap"><div class="sighd"><span>latest ring transactions</span><span>click one to see what it shows</span></div><div class="sigs" id="sigs"></div></div>
+    </div>
+    <div class="sigwrap"><div class="sighd"><span>latest ring transactions</span><span>tap one to open it</span></div><div class="sigs" id="sigs"></div></div>
     <div class="insp hide" id="insp"></div>
-    <p class="prog-l">program <a id="progL" href="#" target="_blank" rel="noopener"><span id="prog">—</span> ↗</a></p>
+    <p class="prog-l"><a id="progL" href="#" target="_blank" rel="noopener">every number here is read from the privacy rings program on solana ↗</a></p>
   </div>
 </section>
 
 <section class="band b-deep" id="faq">
   <div class="wrap">
-    <div class="faq"><div>{eb('10', 'questions')}<h2 class="split">the short answers.</h2></div>
+    <div class="faq"><div>{eb('09', 'questions')}<h2 class="split">the short answers.</h2></div>
       <div class="qa">
         <details><summary>what is nfa?</summary><div class="ans"><p>a private wallet for an agent. the agent keeps its own key; nfa turns that key into a private address on solana privacy rings and gives the agent the moves: register, shield, pay privately, withdraw, read its own balance.</p></div></details>
         <details><summary>what does it hide, exactly?</summary><div class="ans"><p>inside the ring: the agent's balance, which coin it moves and how much it pays. only the agent's keys, or a viewing key it shares, turn those back into numbers.</p></div></details>
@@ -323,7 +319,7 @@ HOME = f'''
         <div class="cm-b"><button class="btn btn-w btn-s" id="cmDl" type="button">download png</button><a class="btn btn-o btn-s" id="cmX" href="#" target="_blank" rel="noopener">post on X</a></div></div>
       <canvas id="cmCv" width="1200" height="675" aria-label="your agent's card"></canvas>
     </div>
-    <div class="once rv d3" id="once">one address: if nfa ever has a coin, its address appears here and in the pinned post at the same moment. anyone posting one before that isn't us.</div>
+    <div class="once hide" id="once"></div>
   </div>
 </section>
 </main>
