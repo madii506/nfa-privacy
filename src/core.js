@@ -127,6 +127,73 @@ function smooth() {
   });
   if (location.hash.length > 1) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) setTimeout(() => lenis.scrollTo(t, { offset: -60, immediate: true }), 60); }
 }
+// ---------------------------------------------------------------- the moving background, on every page
+// a field of LED dots behind everything: falling trails, twinkles, a light under the pointer,
+// streaks when you scroll fast, and now and then the word nfa forming and dissolving
+function field() {
+  if (RM) return;
+  const cv = document.createElement('canvas'); cv.id = 'bgfx'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const g = cv.getContext('2d'); if (!g) return;
+  const SP = 18, TAU = Math.PI * 2, hover = matchMedia('(hover: hover)').matches, NFA = cells('nfa');
+  let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, pat = null, px = -1e4, py = -1e4, last = 0, t = 0, raf = 0, nextWord = 2.2, blue = false, cleared = false;
+  const trails = [], tw = [], words = [], tile = document.createElement('canvas');
+  const spawn = any => ({ c: (Math.random() * cols) | 0, y: any ? Math.random() * rows : -2 - Math.random() * 14, v: 4 + Math.random() * 11, len: 4 + ((Math.random() * 10) | 0), mint: Math.random() < 0.07 });
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    cols = Math.ceil(W / SP) + 1; rows = Math.ceil(H / SP) + 2;
+    tile.width = tile.height = Math.round(SP * dpr); const tg = tile.getContext('2d'); tg.clearRect(0, 0, tile.width, tile.height);
+    tg.fillStyle = 'rgba(170,185,255,0.16)'; tg.beginPath(); tg.arc(tile.width / 2, tile.height / 2, 1.25 * dpr, 0, TAU); tg.fill(); pat = g.createPattern(tile, 'repeat');
+    const want = Math.max(6, Math.round(cols * (W < 760 ? 0.22 : 0.17))); while (trails.length < want) trails.push(spawn(true)); trails.length = want;
+  }
+  const pin = document.getElementById('heroPin');
+  function draw(now) {
+    raf = requestAnimationFrame(draw);
+    if (now - last < 33) return; const dt = Math.min(0.08, (now - last) / 1000 || 0.033); last = now; t += dt;
+    if (pin && pin.getBoundingClientRect().bottom > innerHeight + 4) { if (!cleared) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); cleared = true; } return; }
+    cleared = false;
+    const vel = lenis ? Math.abs(lenis.velocity || 0) : 0, off = (scrollY * 0.12) % SP, X = c => c * SP + SP / 2, Y = r => r * SP + SP / 2 - off;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    g.setTransform(1, 0, 0, 1, 0, -Math.round(off * dpr)); g.fillStyle = pat; g.fillRect(0, 0, cv.width, cv.height + tile.height * 2);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const dot = (x, y, a, r, col) => { if (a < 0.02) return; g.globalAlpha = a > 1 ? 1 : a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+    const W1 = blue ? '#ffffff' : '#c9d2ff';
+    // falling trails, faster when you scroll fast
+    for (let i = 0; i < trails.length; i++) {
+      const s = trails[i]; s.y += s.v * dt * (1 + Math.min(vel, 60) * 0.06);
+      const head = Math.floor(s.y);
+      for (let k = 0; k <= s.len; k++) { const r = head - k; if (r < 0 || r >= rows) continue; const a = k === 0 ? 0.75 : Math.pow(1 - k / (s.len + 1), 1.7) * 0.5; dot(X(s.c), Y(r), a, k === 0 ? 2.1 : 1.55, s.mint && k < 2 ? '#8affc1' : W1); }
+      if (head - s.len > rows) trails[i] = spawn(false);
+    }
+    // twinkles
+    const born = dt * (W < 760 ? 10 : 22); for (let n = born + Math.random(); n >= 1; n--) tw.push({ c: (Math.random() * cols) | 0, r: (Math.random() * rows) | 0, t0: t, d: 0.5 + Math.random() * 1.1 });
+    for (let i = tw.length - 1; i >= 0; i--) { const w = tw[i], u = (t - w.t0) / w.d; if (u >= 1) { tw.splice(i, 1); continue; } dot(X(w.c), Y(w.r), Math.sin(u * Math.PI) * 0.55, 1.6, W1); }
+    // now and then the word forms out of the field, then dissolves
+    if (t > nextWord && cols > 26) { words.push({ c: 2 + ((Math.random() * (cols - 22)) | 0), r: 3 + ((Math.random() * Math.max(1, rows - 14)) | 0), t0: t, d: 3.4, seed: Math.random() }); nextWord = t + 5 + Math.random() * 5; }
+    for (let i = words.length - 1; i >= 0; i--) {
+      const w = words[i], u = (t - w.t0) / w.d; if (u >= 1) { words.splice(i, 1); continue; }
+      NFA.cells.forEach((q, j) => { const h = ((j * 9301 + 49297 * w.seed) % 233280) / 233280, inn = u < 0.25 ? (u / 0.25 > h ? 1 : 0) : u > 0.7 ? ((1 - u) / 0.3 > h ? 1 : 0) : 1; if (inn) dot(X(w.c + q.x * 1), Y(w.r + q.y), 0.55, 2.2, W1); });
+    }
+    // a light under the pointer
+    if (hover && px > -1e3) {
+      const R = 140, c0 = Math.max(0, Math.floor((px - R) / SP)), c1 = Math.min(cols, Math.ceil((px + R) / SP)), r0 = Math.max(0, Math.floor((py + off - R) / SP)), r1 = Math.min(rows, Math.ceil((py + off + R) / SP));
+      for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) { const dx = X(c) - px, dy = Y(r) - py, d = Math.sqrt(dx * dx + dy * dy); if (d < R) dot(X(c), Y(r), Math.pow(1 - d / R, 2) * 0.6, 1.8, W1); }
+    }
+    g.globalAlpha = 1;
+  }
+  resize(); addEventListener('resize', resize);
+  if (hover) { addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true }); document.addEventListener('pointerleave', () => { px = py = -1e4; }); }
+  const go = () => { cancelAnimationFrame(raf); last = performance.now(); if (!document.hidden) raf = requestAnimationFrame(draw); };
+  document.addEventListener('visibilitychange', go); go();
+  field.tint = b => { blue = b; };
+}
+// the page colour follows the section you're in, so the field shows everywhere and every move is a fade
+function tones() {
+  const COL = { 'b-blue': '#1f2bd0', 'b-ink': '#0b0c10', 'b-deep': '#060821', 'b-night': '#070a2e' };
+  const bands = $$('.band,.bigmq'); if (!bands.length) return;
+  const o = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const k = Object.keys(COL).find(c => e.target.classList.contains(c)) || 'b-ink'; document.body.style.backgroundColor = COL[k]; if (field.tint) field.tint(k === 'b-blue'); }), { rootMargin: '-50% 0px -50% 0px' });
+  bands.forEach(b => o.observe(b));
+}
 // the nav's white pill slides to whichever link is current
 function navInd() {
   const nav = $('.nav'); if (!nav) return; const ind = document.createElement('i'); ind.className = 'ind'; ind.setAttribute('aria-hidden', 'true'); nav.prepend(ind); nav.classList.add('js');
@@ -139,7 +206,8 @@ function navInd() {
 export function scrollToEl(el, offset = -90) { if (!el) return; if (lenis) lenis.scrollTo(el, { offset, duration: 1.1 }); else el.scrollIntoView({ block: 'start' }); }
 export function countTo(el, to, fmt = v => num(v, 0), ms = 1300) { if (!el) return; if (to == null || !isFinite(to)) { el.textContent = '—'; return; } if (RM) { el.textContent = fmt(to); return; } const from = +(el.dataset.v || 0), t0 = performance.now(); el.dataset.v = to; const st = now => { const u = clamp((now - t0) / ms), e = 1 - Math.pow(1 - u, 3); el.textContent = fmt(from + (to - from) * e); if (u < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
 export function boot() {
-  splitWords(); walletInit(); reveals(); smooth(); cardLight();
+  $$('.doc>h2,.doc>h3,.doc>p,.doc>pre,.doc>ul,.doc>table,.doc>.callout,.stepc,.agentcard,.acts,.log,.nf>*').forEach(e => { if (!e.classList.contains('rv')) e.classList.add('rv'); });
+  splitWords(); walletInit(); reveals(); smooth(); cardLight(); field(); tones();
   const top = $('.top'), prog = $('.prog'); const onS = () => { top && top.classList.toggle('solid', scrollY > 30); prog && prog.style.setProperty('--p', clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4)); };
   addEventListener('scroll', onS, { passive: true }); onS();
   const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'; $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === path));
