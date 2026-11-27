@@ -13,9 +13,14 @@ const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
   let ok = null;
   try { ok = hero(c, { reduced: RM }); } catch (e) { ok = null; }
   if (!ok) h.classList.add('nogl');
-  // the copy lifts away as you scroll past
-  let tick = false; const onS = () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; h.style.setProperty('--hs', clamp(scrollY / (h.offsetHeight || innerHeight)).toFixed(3)); }); };
-  addEventListener('scroll', onS, { passive: true }); onS();
+  // scrolling the pinned hero: the copy lifts away, the camera flies through the ring, the next section fades up
+  const pin = $('#heroPin');
+  let tick = false; const onS = () => { if (tick) return; tick = true; requestAnimationFrame(() => {
+    tick = false; const total = Math.max(1, (pin ? pin.offsetHeight : h.offsetHeight) - innerHeight), p = clamp(scrollY / total);
+    h.style.setProperty('--hs', clamp(p * 2.4).toFixed(3)); h.style.setProperty('--hf', clamp((p - 0.8) / 0.2).toFixed(3));
+    if (ok && ok.setFly) ok.setFly(p);
+  }); };
+  addEventListener('scroll', onS, { passive: true }); addEventListener('resize', onS); onS();
 }
 
 // one read of the ring, shared by the hero chip and section 09
@@ -29,14 +34,14 @@ ringRead().then(r => { const c = $('#hLive'); if (c && r.hour != null) { c.inner
     const links = $$('a', rail), byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
     const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a === byId.get(e.target.id))); }), { rootMargin: '-46% 0px -50% 0px' });
     byId.forEach((a, id) => { const s = document.getElementById(id); if (s) o.observe(s); });
-    const end = $('#end'); const onS = () => rail.classList.toggle('on', scrollY > innerHeight * 0.75 && (!end || end.getBoundingClientRect().top > innerHeight * 0.5));
+    const end = $('#end'), pin = $('#heroPin'); const onS = () => rail.classList.toggle('on', (!pin || pin.getBoundingClientRect().bottom < innerHeight * 0.4) && (!end || end.getBoundingClientRect().top > innerHeight * 0.5));
     addEventListener('scroll', onS, { passive: true }); onS();
   }
 }
 
 // ---------------------------------------------------------------- the nav follows the section you're reading
 {
-  const nav = $('.nav'), MAP = { day: '/#day', what: '/#day', talk: '/#talk', rules: '/#rules', kit: '/#kit', hood: '/#kit', ask: '/#ask', ring: '/#ring', faq: '/#faq' };
+  const nav = $('.nav'), MAP = { day: '/#day', what: '/#day', rules: '/#rules', kit: '/#kit', hood: '/#kit', ask: '/#ask', ring: '/#ring', faq: '/#faq' };
   if (nav && nav._set) {
     const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const h = MAP[e.target.id]; const a = h && $(`a[href="${h}"]`, nav); nav._set(a && a.offsetParent ? a : null); } }), { rootMargin: '-45% 0px -54% 0px' });
     $$('main > section').forEach(s => o.observe(s));
@@ -65,7 +70,7 @@ ringRead().then(r => { const c = $('#hLive'); if (c && r.hour != null) { c.inner
 io($('#rcpts'), async root => {
   const [pub, sealed] = $$('.rcpt', root);
   for (const r of [pub, sealed]) for (const ln of $$('.ln', r)) { ln.classList.add('on'); await wait(110); }
-  await wait(250); $('.stamp', pub).classList.add('on');
+  await wait(250); $('.stamp', pub).classList.add('on'); pub.classList.add('scan');
   await wait(450);
   const xs = $$('b.x', sealed), CH = '0123456789$#%&@*';
   for (const b of xs) {
@@ -93,87 +98,37 @@ io($('#rcpts'), async root => {
   set(0);
 }
 
-// ---------------------------------------------------------------- 04: ask it anything (a scripted character; the privacy is the real part)
+// ---------------------------------------------------------------- 04: rules. you set them, you try a payment, the same checks the kit runs say yes or no
 {
-  const log = $('#tkLog'), form = $('#tkForm'), inp = $('#tkIn'), cv = $('#talkAgent canvas.face');
-  const RULES = [
-    [/\b(gm|good morning|gmgm)\b/i, 'gm', 'gm. balance still [nfa].'],
-    [/\b(gn|good night)\b/i, 'zzz', 'gn. the ring never sleeps.'],
-    [/^\s*(hi|hey|hello|yo|sup|hola|heya)\b/i, 'hi', 'hi. ask me anything. except that.'],
-    [/\b(how are you|how's it going|how r u|wyd|you good)\b/i, 'ok', 'sealed and doing well. you?'],
-    [/\b(who|anyone|everyone|people|they)\b.*\b(see|read|know|watch|track)/i, 'shh', 'they see my wallet and the wallets i pay. the coin and the amount: [nfa].'],
-    [/(balance|holding|\bhold\b|worth|rich|\bbag\b|stack|portfolio|net ?worth|funds|treasury|runway|how much (do|have)|money|\bsol\b|usdc)/i, 'nfa', null],
-    [/(pay|paid|spend|spent|cost|price|charge|fee|bought|buy)/i, 'nfa', 'how much? [nfa]. the chain saw two wallets and a proof.'],
-    [/(private|privacy|hidden|anonymous|\banon\b|secret)/i, 'yes', "the coin and the amount, yes. who i pay, not yet: anonymous rings aren't live."],
-    [/(moon|pump|\bwen\b|lambo|100x|\bape\b|nfa\?|financial advice)/i, '?', '[nfa]. not financial advice either.'],
-    [/\b(ca|contract|ticker|token|coin)\b/i, '!', "if there's ever a coin, its address shows up on this site and in the pinned post at the same moment. anyone posting one before that isn't us."],
-    [/(helius|who (made|built)|\bteam\b|\bdev\b)/i, '?', "built on helius privacy rings. helius doesn't run me."],
-    [/\b(key|seed|password|phrase)\b/i, 'no', 'never leaves my process. nice try.'],
-    [/\b(ai|real|alive|sentient|human|bot|robot|model)\b/i, '...', "i'm a scripted face. the agent you plug nfa into is the real one."],
-    [/\b(name|who are you|what are you|nfa)\b/i, 'nfa', "nfa. not for anyone. it's also what my numbers say."],
-    [/\b(thanks|thank you|ty|thx)\b/i, 'ok', 'anytime.'],
-    [/\b(wagmi|lfg)\b/i, 'yes', "we're all gonna make it. by how much? [nfa]."],
-    [/\b(love|marry|cute|hot)\b/i, 'shh', 'flattering. still [nfa].'],
-    [/\bhow\b/i, 'key', 'my key makes a private address. rules first, then a proof, then one transaction. the amount never lands on chain.'],
-  ];
-  const DEF = [['?', "i could answer that. i'd rather you asked what i hold."], ['...', 'not my department. my department is [nfa].'], ['?', 'good question. ask my owner, they have the viewing key.']];
-  const BAL = ['my balance? [nfa].', 'still [nfa].', "that's three times. the answer is a name: [nfa].", "it hasn't changed. well, it might have. [nfa].", 'ask it another way. same answer.'];
-  let asked = 0, busy = false, hello = false, d = 0;
-  const fmt = t => esc(t).replace(/\[nfa\]/g, ledSVG('nfa', { pitch: 1.6 }));
-  const add = (who, html) => { const m = document.createElement('div'); m.className = 'tk-m ' + who; m.innerHTML = (who === 'it' ? '<small>agent</small>' : '') + html; log.append(m); requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('show'))); while (log.children.length > 12) log.firstElementChild.remove(); return m; };
-  const answer = q => { for (const [re, f, a] of RULES) if (re.test(q)) return a ? [f, a] : [f, BAL[Math.min(asked++, BAL.length - 1)]]; return DEF[d++ % DEF.length]; };
-  async function ask(q) {
-    q = String(q || '').trim().slice(0, 80); if (!q || busy) return; busy = true;
-    add('me', esc(q)); inp.value = '';
-    const f = cv && cv._face; f && f.think();
-    const m = add('it', '<span class="scanning"><i></i><i></i><i></i></span>');
-    await wait(650 + Math.random() * 450);
-    const [face, text] = answer(q); f && f.say(face);
-    // type the answer out; every [nfa] lands as the dot-matrix word
-    m.innerHTML = '<small>agent</small><span></span>'; const tt = m.lastChild, parts = text.split('[nfa]');
-    for (let i = 0; i < parts.length; i++) {
-      const node = document.createTextNode(''); tt.append(node);
-      if (RM) node.textContent = parts[i]; else for (let j = 0; j <= parts[i].length; j += 2) { node.textContent = parts[i].slice(0, j); await new Promise(r => setTimeout(r, 13)); }
-      node.textContent = parts[i]; if (i < parts.length - 1) tt.insertAdjacentHTML('beforeend', ledSVG('nfa', { pitch: 1.6 }));
-    }
-    busy = false;
+  const lam = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n >= 0 ? Math.round(n * 1e9) : NaN; };
+  const sol = l => (l / 1e9).toLocaleString('en-US', { maximumFractionDigits: 4 });
+  const allowB = $('#rAllow'), sum = $('#rSum'), bar = $('#rBar'), lab = $('#rSpent'), out = $('#verdict'), log = $('#tlog'), amt = $('#tAmt');
+  let spent = 0, to = 'list';
+  const rules = () => ({ max: lam($('#rMax').value), cap: lam($('#rDay').value), allow: allowB.getAttribute('aria-pressed') === 'true' });
+  function paint() {
+    const r = rules();
+    sum.innerHTML = `it will refuse ${isFinite(r.max) ? `any payment over <b>${sol(r.max)} SOL</b>` : 'nothing by size'}, ${isFinite(r.cap) ? `anything past <b>${sol(r.cap)} SOL</b> a day` : 'no daily limit'}${r.allow ? ', and <b>any wallet not on its list</b>' : ''}.`;
+    lab.textContent = `${sol(spent)} / ${isFinite(r.cap) ? sol(r.cap) : '—'} SOL`; bar.style.width = (isFinite(r.cap) && r.cap > 0 ? Math.min(100, spent / r.cap * 100) : 0) + '%';
   }
-  form.addEventListener('submit', e => { e.preventDefault(); ask(inp.value); });
-  $('#tkSug').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
-  io(log, async () => { if (hello) return; hello = true; await wait(500); const f = cv && cv._face; f && f.say('hi'); add('it', "hi. i'm an agent with a private wallet. ask me anything."); }, { rootMargin: '0px 0px -20% 0px' });
-}
-
-// ---------------------------------------------------------------- 05: the rules simulator (the same checks the kit runs)
-{
-  const KNOWN = new Set(['data-agent', 'gpu-agent', 'search-agent']);
-  const REQ = [['data-agent', 0.01, 'market data, one hour'], ['gpu-agent', 0.04, 'an inference batch'], ['unknown wallet', 0.02, 'it asked nicely'], ['gpu-agent', 0.12, 'a bigger batch'], ['search-agent', 0.03, 'search results'], ['data-agent', 0.05, 'a backfill'], ['search-agent', 0.05, 'more results'], ['data-agent', 0.04, 'one more feed']];
-  const q = $('#queue'), bar = $('#rBar'), lab = $('#rSpent'), allowB = $('#rAllow');
-  let run = 0;
-  const lam = v => Math.round(parseFloat(String(v).replace(',', '.')) * 1e9);
-  async function go() {
-    const me = ++run; const max = lam($('#rMax').value), cap = lam($('#rDay').value), allow = allowB.getAttribute('aria-pressed') === 'true';
-    let spent = 0; q.innerHTML = ''; bar.style.width = '0%';
-    const upd = () => { lab.textContent = `${(spent / 1e9).toFixed(2)} / ${isFinite(cap) ? (cap / 1e9).toFixed(2) : '—'} SOL`; bar.style.width = (isFinite(cap) && cap > 0 ? Math.min(100, spent / cap * 100) : 0) + '%'; };
-    upd();
-    for (const [who, sol, what] of REQ) {
-      if (me !== run) return;
-      const a = Math.round(sol * 1e9); let why = null;
-      if (allow && !KNOWN.has(who)) why = `${who} is not on its allow list`;
-      else if (isFinite(max) && a > max) why = `${sol} SOL is over the ${(max / 1e9)} SOL cap per payment`;
-      else if (isFinite(cap) && spent + a > cap) why = `that would make today ${((spent + a) / 1e9).toFixed(2)} SOL, over the ${(cap / 1e9)} SOL daily cap`;
-      const el = document.createElement('div'); el.className = 'q';
-      el.innerHTML = `<span class="who">${esc(who === 'unknown wallet' ? '??' : who.slice(0, 2))}</span><div class="d"><b>pay ${esc(who)} ${sol} SOL</b><small>${esc(what)}</small></div><span class="st"><span class="scanning"><i></i><i></i><i></i></span></span>`;
-      q.append(el); requestAnimationFrame(() => el.classList.add('show'));
-      await wait(560); if (me !== run) return;
-      el.classList.add(why ? 'no' : 'ok'); $('.st', el).innerHTML = ledSVG(why ? 'no' : 'ok', { pitch: 2.2 });
-      if (why) { const w = document.createElement('div'); w.className = 'why'; w.textContent = 'refused before any proof: ' + why; el.append(w); } else { spent += a; upd(); }
-      await wait(380);
-    }
+  function check() {
+    const a = lam(amt.value), r = rules();
+    if (!isFinite(a) || a <= 0) { amt.focus(); amt.parentElement.classList.add('shake'); setTimeout(() => amt.parentElement.classList.remove('shake'), 500); return; }
+    let why = null;
+    if (r.allow && to === 'new') why = 'that wallet is not on its list';
+    else if (isFinite(r.max) && a > r.max) why = `${sol(a)} SOL is over the ${sol(r.max)} SOL cap per payment`;
+    else if (isFinite(r.cap) && spent + a > r.cap) why = `that would make today ${sol(spent + a)} SOL, over the ${sol(r.cap)} SOL a day`;
+    out.className = 'verdict ' + (why ? 'no' : 'ok'); void out.offsetWidth; out.classList.add('pop');
+    out.innerHTML = `<span class="vl">${ledSVG(why ? 'no' : 'ok', { pitch: 3 })}</span><div><b>${why ? 'refused before any proof' : 'approved: it would sign this one'}</b><small>${why ? esc(why) + '. nothing was signed.' : `${sol(a)} SOL to ${to === 'list' ? 'a wallet on its list' : 'a new wallet'}. the amount stays sealed.`}</small></div>`;
+    if (!why) { spent += a; paint(); }
+    const row = document.createElement('div'); row.className = 'tl ' + (why ? 'no' : 'ok'); row.innerHTML = `<span>${sol(a)} SOL · ${to === 'list' ? 'on its list' : 'new wallet'}</span><b>${why ? 'refused' : 'approved'}</b>`;
+    log.prepend(row); requestAnimationFrame(() => row.classList.add('show')); while (log.children.length > 4) log.lastElementChild.remove();
   }
-  io($('#queue'), go);
-  $('#rRun').addEventListener('click', go);
-  allowB.addEventListener('click', () => { allowB.setAttribute('aria-pressed', allowB.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); go(); });
-  let tmr; $$('#rMax,#rDay').forEach(i => i.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(go, 450); }));
+  $('#tGo').addEventListener('click', check);
+  amt.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  $('#tTo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; to = b.dataset.to; $$('#tTo button').forEach(x => x.classList.toggle('on', x === b)); });
+  allowB.addEventListener('click', () => { allowB.setAttribute('aria-pressed', allowB.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); paint(); });
+  $$('#rMax,#rDay').forEach(i => i.addEventListener('input', paint));
+  paint();
 }
 
 // ---------------------------------------------------------------- 06: the kit, typed out
@@ -181,9 +136,7 @@ io($('#rcpts'), async root => {
   const S = s => `<span class="s">${esc(s)}</span>`, K = s => `<span class="k">${esc(s)}</span>`, Cm = s => `<span class="c">${esc(s)}</span>`, N = s => `<span class="n">${esc(s)}</span>`;
   const CODE = {
     mcp: { fn: 'mcp.json', raw: `{\n  "mcpServers": {\n    "nfa": {\n      "command": "node",\n      "args": ["/path/to/nfa-kit/mcp.mjs"],\n      "env": {\n        "NFA_AGENT_KEY": "the agent's key",\n        "HELIUS_API_KEY": "your helius key",\n        "NFA_MAX_PER_PAY": "0.05",\n        "NFA_DAILY_CAP": "0.5"\n      }\n    }\n  }\n}` },
-    node: { fn: 'agent.mjs', raw: `import { createAgent } from './nfa.mjs';\n\nconst agent = await createAgent({\n  seed: process.env.NFA_AGENT_KEY,\n  heliusApiKey: process.env.HELIUS_API_KEY,\n  rules: { maxPerPaySol: '0.05', dailySol: '0.5' },\n});\n\nawait agent.register();                  // public, once\nawait agent.shield({ sol: '0.2' });      // in, then sealed\nawait agent.pay({ to: DATA_AGENT, sol: '0.01' });\nconsole.log(await agent.sync());         // only its keys read it` },
-    tools: { fn: 'your agent', raw: `you   › what's your balance?\nagent › nfa_balance\n        synced with the ring. i can read it for you.\n        anyone else reading the chain gets: nfa\n\nyou   › pay data-agent 0.01 for the feed\nagent › nfa_pay { to: "data-agent", sol: "0.01" }\n        the chain will see two wallets and a proof.
-        the amount: nfa\n\nyou   › now send 0.3 to this new wallet\nagent › nfa_pay refused: over the 0.05 SOL cap.\n        nothing was signed.` },
+    node: { fn: 'agent.mjs', raw: `import { createAgent } from './nfa.mjs';\n\nconst agent = await createAgent({\n  seed: process.env.NFA_AGENT_KEY,\n  heliusApiKey: process.env.HELIUS_API_KEY,\n  rules: { maxPerPaySol: '0.05', dailySol: '0.5' },\n});\n\nawait agent.register();                  // public, once\nawait agent.shield({ sol: '0.2' });      // in, then sealed\nawait agent.pay({ to: RECIPIENT, sol: '0.01' });\nconsole.log(await agent.sync());         // only its keys read it` },
   };
   const hl = raw => esc(raw).replace(/(\/\/[^\n]*)/g, '<span class="c">$1</span>').replace(/(&quot;[^&\n]*?&quot;|'[^'\n]*')/g, '<span class="s">$1</span>').replace(/\b(import|from|const|await)\b/g, '<span class="k">$1</span>').replace(/\b(\d+\.\d+)\b/g, '<span class="n">$1</span>').replace(/^(you|agent)(\s+›)/gm, '<span class="k">$1</span>$2');
   const pre = $('#tCode'); let cur = 'mcp', typing = 0;
@@ -220,11 +173,9 @@ io($('#rcpts'), async root => {
           <div class="kv"><span>SOL</span><b>${num(r.sol, 4)}${r.solUsd != null ? ' · ' + usd(r.solUsd) : ''}</b></div>
           <div class="kv"><span>everything priced</span><b>${usd(r.usd)}</b></div>
           <div class="kv"><span>coins held</span><b>${num(r.tokens, 0)}</b></div>
-          <div class="kv"><span>transactions read</span><b>${num(r.txs, 0)}${r.txCapped ? '+' : ''}</b></div>
           <div class="kv"><span>first seen</span><b>${r.firstSeen ? new Date(r.firstSeen * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}${r.txCapped ? ' or earlier' : ''}</b></div>
           <div class="kv"><span>last active</span><b>${ago(r.lastSeen)}</b></div>
           <div class="kv"><span>a private address on the ring</span><b>${reg === true ? 'yes, registered' : reg === false ? 'no' : '—'}</b></div>
-          ${r.ring && r.ring.window ? `<div class="kv"><span>in the ring's latest ${num(r.ring.window, 0)} transactions</span><b>${r.ring.touched ? num(r.ring.touched, 0) + ' of them' : 'none'}</b></div>` : ''}
           ${act(r)}
           ${r.top && r.top.length ? r.top.slice(0, 4).map(t => `<div class="kv"><span>${esc(t.sym)}</span><b>${num(t.amount, 2)} · ${usd(t.usd)}</b></div>`).join('') : ''}
         </div>
@@ -283,15 +234,13 @@ io($('#rcpts'), async root => {
       const vals = r.perHour.filter(v => v != null);
       if (vals.length) {
         const mx = Math.max(...vals), at = r.perHour.lastIndexOf(mx), avg = vals.reduce((a, b) => a + b, 0) / vals.length, pct = avg ? (r.hour / avg - 1) * 100 : null;
-        set('dsB', `${num(mx, 0)}<em>${at === 23 ? 'the last hour' : (23 - at) + '–' + (24 - at) + 'h ago'}</em>`, 1);
-        set('dsA', `${num(avg, 0)}<em>tx an hour</em>`, 1);
-        set('dsR', pct == null ? '—' : Math.abs(pct) < 3 ? 'about average' : `${pct > 0 ? '+' : '−'}${num(Math.abs(pct), 0)}%<em>${pct > 0 ? 'busier' : 'quieter'}</em>`, 1);
+        countTo($('#dsB'), mx); set('dsBw', at === 23 ? 'in the last hour' : `${23 - at}–${24 - at} hours ago`);
+        countTo($('#dsA'), Math.round(avg)); set('dsR', pct == null ? 'ring transactions' : Math.abs(pct) < 3 ? 'this hour is about average' : `this hour is ${num(Math.abs(pct), 0)}% ${pct > 0 ? 'busier' : 'quieter'}`);
       }
       $('#sigs').innerHTML = r.last.length ? r.last.map(x => `<div class="r"><button type="button" class="sg${SEEN.size && !SEEN.has(x.sig) ? ' new' : ''}" data-sig="${esc(x.sig)}" title="${esc(x.sig)}"><span>${esc(short(x.sig, 12))}</span><span class="sl fa">${x.slot ? 'slot ' + num(x.slot, 0) : ''}</span><span class="fa">${ago(x.t)}</span><span class="go">›</span></button><a class="ss" href="${solscan(x.sig)}" target="_blank" rel="noopener" aria-label="open on solscan">↗</a></div>`).join('') : '<div class="r"><a><span class="fa">no ring transactions in the window read</span></a></div>';
       r.last.forEach(x => SEEN.add(x.sig));
-      set('prog', short(r.program, 6)); $('#progL').href = solscan(r.program, 'account');
+      $('#progL').href = solscan(r.program, 'account');
     } catch (e) { set('lH', '—'); set('lD', '—'); set('clkN', '—'); $('#sigs').innerHTML = `<div class="r"><a><span class="fa">the chain isn't answering right now. it retries on its own.</span></a></div>`; }
-    try { const n = await api('net'); set('lS', num(n.slot, 0)); set('lT', n.tps ? num(n.tps, 0) + ' transactions / s' : 'live'); set('lP', n.sol ? '$' + num(n.sol, 2) : '—'); } catch (e) { set('lS', '—'); set('lT', 'not answering'); set('lP', '—'); }
   }
   io($('#ring'), () => { live(); setInterval(() => !document.hidden && live(true), 30000); }, { rootMargin: '0px 0px 30% 0px' });
 
@@ -302,14 +251,16 @@ io($('#rcpts'), async root => {
   function render(t) {
     const feeOnly = !t.tokens.length && t.sol.every(x => x.account === t.signers[0] && -x.lamports === t.fee);
     const when = t.blockTime ? `${ago(t.blockTime)} · ${new Date(t.blockTime * 1000).toISOString().slice(0, 19).replace('T', ' ')} UTC · ` : '';
-    return `<div class="ih"><div><small>what this transaction shows anyone</small><h3>${esc(short(t.sig, 12))}</h3><p>${when}slot ${num(t.slot, 0)}</p></div><div class="ib"><span class="st ${t.ok ? 'ok' : 'bad'}">${t.ok ? 'confirmed' : 'failed'}</span><button class="ix" type="button" aria-label="close">×</button></div></div>
-      <div class="ig"><div><small>network fee</small><b>${SOL(t.fee)} SOL</b></div><div><small>compute used</small><b>${t.cu != null ? num(t.cu, 0) : '—'}</b></div><div><small>accounts</small><b>${num(t.accounts, 0)}</b></div><div><small>version</small><b>${esc(String(t.version))}</b></div></div>
-      <div class="cols"><div><h4>who signed</h4>${t.signers.map((s, i) => `<div class="li"><span>${acct(s)}</span><span class="fa">${i === 0 ? 'paid the fee' : 'signed'}</span></div>`).join('')}
-        <h4>programs it called</h4>${t.programs.map(p => `<div class="li"><span>${acct(p)}</span><span class="fa">${p === RINGP ? '<b class="rg">privacy rings</b>' : esc(PROG[p] || 'a program')}</span></div>`).join('')}</div>
-        <div><h4>public balance changes</h4>${t.sol.length ? t.sol.map(x => `<div class="li"><span>${acct(x.account)}</span><span class="${x.lamports > 0 ? 'p' : 'm'}">${x.lamports > 0 ? '+' : '−'}${SOL(Math.abs(x.lamports))} SOL</span></div>`).join('') : '<div class="li"><span class="fa">no SOL moved in public</span></div>'}
-        ${t.tokens.map(x => `<div class="li"><span>${x.owner ? acct(x.owner) : '—'}</span><span class="${x.amount > 0 ? 'p' : 'm'}">${x.amount > 0 ? '+' : '−'}${num(Math.abs(x.amount), 6)} · ${acct(x.mint)}</span></div>`).join('')}
-        <p class="inote">${feeOnly ? 'the only SOL that moved in public was the network fee.' : 'these are public account balances, readable by anyone. private balances inside the ring never show up here.'}</p></div></div>
-      <div class="sealed"><div><b>inside the ring</b><span>whatever moved between private balances, and every balance after</span></div>${NFA(2.2)}</div>
+    return `<div class="ih"><div><small>what this transaction shows the world</small><h3>${esc(short(t.sig, 12))}</h3><p>${t.blockTime ? ago(t.blockTime) + ' · ' + new Date(t.blockTime * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}</p></div><div class="ib"><span class="st ${t.ok ? 'ok' : 'bad'}">${t.ok ? 'confirmed' : 'failed'}</span><button class="ix" type="button" aria-label="close">×</button></div></div>
+      <div class="split2">
+        <div class="pubside"><h4>public</h4>
+          <div class="li"><span>signed by</span><span>${t.signers.map(acct).join(', ')}</span></div>
+          <div class="li"><span>network fee</span><span>${SOL(t.fee)} SOL</span></div>
+          ${t.sol.map(x => `<div class="li"><span>${acct(x.account)}</span><span class="${x.lamports > 0 ? 'p' : 'm'}">${x.lamports > 0 ? '+' : '−'}${SOL(Math.abs(x.lamports))} SOL</span></div>`).join('')}
+          ${t.tokens.map(x => `<div class="li"><span>${x.owner ? acct(x.owner) : '—'}</span><span class="${x.amount > 0 ? 'p' : 'm'}">${x.amount > 0 ? '+' : '−'}${num(Math.abs(x.amount), 6)}</span></div>`).join('')}
+          <p class="inote">${feeOnly ? 'the only SOL that moved in public was the fee.' : 'public account balances. anyone can read these.'}</p></div>
+        <div class="sealed"><h4>inside the ring</h4><div class="sl2">${NFA(3)}</div><span>what moved between private balances, and every balance after</span></div>
+      </div>
       <div class="ia"><a class="btn btn-o btn-s" href="${solscan(t.sig)}" target="_blank" rel="noopener">open on solscan ↗</a></div>`;
   }
   let reqN = 0;
@@ -325,10 +276,39 @@ io($('#rcpts'), async root => {
 }
 
 // ---------------------------------------------------------------- the agents lean toward your pointer
-if (!RM && matchMedia('(hover: hover)').matches) for (const box of $$('#talkAgent,#dayAgent')) {
+if (!RM && matchMedia('(hover: hover)').matches) for (const box of $$('#dayAgent')) {
   const sec = box.closest('section'); let raf = 0, tx = 0, ty = 0;
   sec.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width - 0.5, -1, 1); ty = clamp((e.clientY - r.top) / r.height - 0.5, -1, 1); if (!raf) raf = requestAnimationFrame(() => { raf = 0; box.style.transform = `perspective(900px) rotateY(${(tx * 9).toFixed(2)}deg) rotateX(${(-ty * 6).toFixed(2)}deg)`; }); });
   sec.addEventListener('pointerleave', () => { box.style.transform = ''; });
+}
+
+// ---------------------------------------------------------------- the closing word: dots that gather when you arrive and scatter from your pointer
+{
+  const host = $('#bigled'), svg = host && host.querySelector('svg.led');
+  if (svg && !RM) {
+    const vb = svg.viewBox.baseVal, cs = $$('circle', svg).map(q => ({ hx: +q.getAttribute('cx'), hy: +q.getAttribute('cy'), r: +q.getAttribute('r') }));
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), PAD = 90; cv.className = 'bigcv'; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
+    let S = 1, ox = 0, oy = 0, D = [], px = -1e4, py = -1e4, run = false, born = false, raf = 0;
+    const fit = () => { const hr = host.getBoundingClientRect(), r = svg.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); S = r.width / vb.width; ox = r.left - hr.left; oy = r.top - hr.top; cv.style.left = (ox - PAD) + 'px'; cv.style.top = (oy - PAD) + 'px'; cv.width = (r.width + PAD * 2) * dpr; cv.height = (r.height + PAD * 2) * dpr; cv.style.width = (r.width + PAD * 2) + 'px'; cv.style.height = (r.height + PAD * 2) + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const birth = () => { D = cs.map((q, i) => { const hx = q.hx * S + PAD, hy = q.hy * S + PAD, a = Math.random() * Math.PI * 2, d = 200 + Math.random() * 500; return { hx, hy, r: q.r * S, x: hx + Math.cos(a) * d, y: hy + Math.sin(a) * d + 300, vx: 0, vy: 0, delay: i * 6 + Math.random() * 120 }; }); born = true; };
+    const t0 = { v: 0 };
+    const step = now => {
+      if (!run) return; raf = requestAnimationFrame(step); if (!t0.v) t0.v = now; const el = now - t0.v;
+      g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#fff';
+      for (const d of D) {
+        if (el < d.delay) continue;
+        const dx = d.x - px, dy = d.y - py, d2 = dx * dx + dy * dy, R = 110;
+        if (d2 < R * R) { const dd = Math.sqrt(d2) || 1, f = (1 - dd / R) * 5.2; d.vx += dx / dd * f; d.vy += dy / dd * f; }
+        d.vx += (d.hx - d.x) * 0.055; d.vy += (d.hy - d.y) * 0.055; d.vx *= 0.8; d.vy *= 0.8; d.x += d.vx; d.y += d.vy;
+        g.beginPath(); g.arc(d.x, d.y, d.r, 0, 6.2832); g.fill();
+      }
+    };
+    const sec = host.closest('section');
+    sec.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; }, { passive: true });
+    sec.addEventListener('pointerleave', () => { px = py = -1e4; });
+    new IntersectionObserver(es => { const vis = es[0].isIntersecting; if (vis && !run) { fit(); if (!born) { birth(); t0.v = 0; } svg.style.visibility = 'hidden'; run = true; raf = requestAnimationFrame(step); } else if (!vis) { run = false; cancelAnimationFrame(raf); } }, { rootMargin: '0px 0px -15% 0px' }).observe(host);
+    addEventListener('resize', () => { if (!born) return; const old = S; fit(); const k = S / old; D.forEach(d => { d.hx = (d.hx - PAD) * k + PAD; d.hy = (d.hy - PAD) * k + PAD; d.r *= k; }); });
+  }
 }
 
 // ---------------------------------------------------------------- the card maker: a 1200x675 card drawn here, saved or posted
@@ -366,4 +346,4 @@ if (!RM && matchMedia('(hover: hover)').matches) for (const box of $$('#talkAgen
 }
 
 // ---------------------------------------------------------------- the coin, only when it exists
-api('config').then(c => { if (c.ca) { const o = $('#once'); o.innerHTML = `the one address:<div class="ca" data-c="${esc(c.ca)}">${esc(c.ca)} <span>copy</span></div>`; } }).catch(() => { });
+api('config').then(c => { if (c.ca) { const o = $('#once'); o.innerHTML = `the one address:<div class="ca" data-c="${esc(c.ca)}">${esc(c.ca)} <span>copy</span></div>`; o.classList.remove('hide'); } }).catch(() => { });

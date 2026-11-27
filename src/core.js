@@ -82,8 +82,23 @@ function walletInit() {
 
 // ---------------------------------------------------------------- motion helpers
 export function reveals(root = document) {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.rv,.stag,.ledin,.split', root).forEach(el => io.observe(el));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); if (e.target.classList.contains('eb')) decode($('.ebt', e.target)); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  $$('.rv,.stag,.ledin,.split,.eb', root).forEach(el => io.observe(el));
+}
+// a label resolves letter by letter out of noise
+const NOISE = 'abcdefghijklmnopqrstuvwxyz0123456789$#';
+export function decode(el, ms = 700) {
+  if (!el || RM) return; const txt = el.dataset.txt || (el.dataset.txt = el.textContent), t0 = performance.now(), n = txt.length;
+  const st = now => { const u = (now - t0) / ms; let s = ''; for (let i = 0; i < n; i++) { const c = txt[i]; s += c === ' ' || u * n * 1.3 > i + 2 ? c : NOISE[(Math.random() * NOISE.length) | 0]; } el.textContent = s; if (u < 1) requestAnimationFrame(st); else el.textContent = txt; };
+  requestAnimationFrame(st);
+}
+// a soft light that follows the pointer across cards, and a small tilt on the big ones
+function cardLight() {
+  if (RM || !matchMedia('(hover: hover)').matches) return;
+  $$('.leakgrid>div,.tool,.pvc,.hoodk>div,.term').forEach(e => e.classList.add('spot'));
+  document.addEventListener('pointermove', e => { const c = e.target.closest && e.target.closest('.spot'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (c.classList.contains('pvc')) c.style.transform = `perspective(1000px) rotateY(${((e.clientX - r.left) / r.width - 0.5) * 5}deg) rotateX(${-((e.clientY - r.top) / r.height - 0.5) * 4}deg)`; }, { passive: true });
+  $$('.pvc').forEach(c => c.addEventListener('pointerleave', () => { c.style.transform = ''; }));
 }
 // headings arrive word by word: each word sits in a clipping box and rises into place
 export function splitWords(root = document) {
@@ -124,7 +139,7 @@ function navInd() {
 export function scrollToEl(el, offset = -90) { if (!el) return; if (lenis) lenis.scrollTo(el, { offset, duration: 1.1 }); else el.scrollIntoView({ block: 'start' }); }
 export function countTo(el, to, fmt = v => num(v, 0), ms = 1300) { if (!el) return; if (to == null || !isFinite(to)) { el.textContent = '—'; return; } if (RM) { el.textContent = fmt(to); return; } const from = +(el.dataset.v || 0), t0 = performance.now(); el.dataset.v = to; const st = now => { const u = clamp((now - t0) / ms), e = 1 - Math.pow(1 - u, 3); el.textContent = fmt(from + (to - from) * e); if (u < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
 export function boot() {
-  splitWords(); walletInit(); reveals(); smooth();
+  splitWords(); walletInit(); reveals(); smooth(); cardLight();
   const top = $('.top'), prog = $('.prog'); const onS = () => { top && top.classList.toggle('solid', scrollY > 30); prog && prog.style.setProperty('--p', clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4)); };
   addEventListener('scroll', onS, { passive: true }); onS();
   const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'; $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === path));

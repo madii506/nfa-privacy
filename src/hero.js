@@ -143,12 +143,22 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
   const C0 = small ? { p: new THREE.Vector3(5.4, 3.0, 27), l: new THREE.Vector3(5.8, 4.4, 0) } : { p: new THREE.Vector3(-1.2, 2.2, 25.5), l: new THREE.Vector3(6.2, 5.0, 0) };
   let composer = null;
   if (!lowPower) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 256), 0.4, 0.45, 0.9)); composer.addPass(new OutputPass()); }
+  // the fly-through: scrolling past the hero carries the camera up over the crew and through the ring
+  const PATH = new THREE.CatmullRomCurve3(small
+    ? [C0.p.clone(), new THREE.Vector3(6.2, 7.2, 21), new THREE.Vector3(7.4, 10.4, 11), new THREE.Vector3(RC.x, RC.y + 2.4, 4), new THREE.Vector3(RC.x, RC.y, -26)]
+    : [C0.p.clone(), new THREE.Vector3(3.5, 7.5, 19), new THREE.Vector3(6.6, 10.8, 10), new THREE.Vector3(RC.x, RC.y + 2.4, 4), new THREE.Vector3(RC.x, RC.y, -26)]);
+  const LOOK_END = new THREE.Vector3(RC.x, RC.y, -42), look = new THREE.Vector3();
+  let fly = 0, flyS = 0, W = 1, H = 1;
+  function lens() {
+    const k = flyS * flyS * (3 - 2 * flyS);
+    // keep the crew right of the copy on wide screens (a tilt-shift lens); straighten out as the copy leaves
+    if (!small) cam.setViewOffset(W, H, -0.275 * W * (1 - k), 0, W, H); else cam.setViewOffset(W, H, 0, 0.2 * H * (1 - k), W, H);
+    cam.fov = (small ? 40 : 30) + k * 16; cam.updateProjectionMatrix();
+  }
   function size() {
-    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    renderer.setSize(w, h, false); cam.aspect = w / h;
-    // keep the crew right of the copy on wide screens: shift the view like a tilt-shift lens
-    if (!small) cam.setViewOffset(w, h, -0.275 * w, 0, w, h); else cam.setViewOffset(w, h, 0, 0.2 * h, w, h);
-    cam.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(DPR); composer.setSize(w, h); }
+    W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
+    renderer.setSize(W, H, false); cam.aspect = W / H; lens();
+    if (composer) { composer.setPixelRatio(DPR); composer.setSize(W, H); }
   }
   size(); addEventListener('resize', size);
 
@@ -162,9 +172,8 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
     a.body.position.y = 2.0 + Math.cos(th) * L + 0.17 + Math.abs(Math.cos(ph)) * 0.03;
     a.body.rotation.x = -0.05; a.body.rotation.z = Math.sin(ph) * 0.012; a.head.rotation.z = Math.sin(ph + 0.6) * 0.025;
   }
-  let mx = 0, my = 0, tx = 0, ty = 0, scrollP = 0;
+  let mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
-  addEventListener('scroll', () => { scrollP = Math.min(1, scrollY / (canvas.clientHeight || innerHeight)); }, { passive: true });
 
   // the lead's face sometimes thinks, then answers
   const ANS = ['nfa', '...', 'nfa', '?', 'nfa', 'shh', 'nfa'];
@@ -185,8 +194,10 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
     if (t > nextSay) { sayI = (sayI + 1) % ANS.length; lead.face.set(ANS[sayI]); nextSay = t + (ANS[sayI] === 'nfa' ? 3.2 : 0.9); }
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
     crew.forEach((a, i) => { a.head.rotation.y = a.hry + mx * (0.95 - i * 0.1); a.head.rotation.x = my * 0.38 - 0.02; });
-    cam.position.set(C0.p.x + mx * 1.4, C0.p.y - my * 0.8 + scrollP * 1.2, C0.p.z - scrollP * 5);
-    cam.lookAt(C0.l.x + mx * 0.6, C0.l.y - my * 0.3 + scrollP * 1.0, C0.l.z);
+    flyS += (fly - flyS) * 0.14; if (Math.abs(fly - flyS) < 1e-4) flyS = fly; lens();
+    const e = flyS * flyS * (3 - 2 * flyS), keep = 1 - e;
+    PATH.getPoint(e, cam.position); cam.position.x += mx * 1.4 * keep; cam.position.y -= my * 0.8 * keep;
+    look.copy(C0.l).lerp(LOOK_END, Math.min(1, e * 1.2)); look.x += mx * 0.6 * keep; look.y -= my * 0.3 * keep; cam.lookAt(look);
     composer ? composer.render(dt) : renderer.render(scene, cam);
   }
   const start = () => { if (running || reduced) return; running = true; clock.getDelta(); raf = requestAnimationFrame(frame); };
@@ -197,5 +208,5 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
   composer ? composer.render() : renderer.render(scene, cam);
   onReady && onReady();
   if (!reduced) start();
-  return { stop, start };
+  return { stop, start, setFly(p) { fly = Math.max(0, Math.min(1, p)); if (reduced) { flyS = fly; } } };
 }
