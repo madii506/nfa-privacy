@@ -66,16 +66,17 @@ HEAD = '''<!doctype html>
 <header class="top">
   <a class="mark" href="/" aria-label="nfa home">{mark}</a>
   <nav class="nav">{links}</nav>
-  <div class="right"><button class="wbtn" id="wbtn" type="button"><span class="d"></span><span class="t">connect</span></button><button class="menu" type="button" aria-label="menu">≡</button></div>
+  <div class="right"><a class="xbtn hide" id="xbtn" href="#" target="_blank" rel="noopener" aria-label="nfa on X"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.9 3h6.4l4.4 5.8L17.8 3Zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5Z"/></svg></a><a class="cbtn" href="/console">console <span class="ar">→</span></a><button class="wbtn" id="wbtn" type="button"><span class="d"></span><span class="t">connect</span></button><button class="menu" type="button" aria-label="menu">≡</button></div>
 </header>
 <div class="sheet"><button class="x" type="button" aria-label="close">✕</button>{sheet}</div>
 '''
-LINKS = [('/', 'home'), ('/console', 'console'), ('/docs', 'docs'), ('/#kit', 'kit'), ('/#ring', 'live ring')]
+LINKS = [('/#day', 'how it works', ''), ('/#talk', 'ask it', 'n2'), ('/#rules', 'rules', 'n3'), ('/#kit', 'kit', ''), ('/#ask', 'lookup', 'n3'), ('/#ring', 'live ring', ''), ('/#faq', 'faq', 'n2'), ('/docs', 'docs', '')]
+SHEET = [('/', 'home'), ('/#day', 'how it works'), ('/#talk', 'ask it'), ('/#rules', 'rules'), ('/#kit', 'the kit'), ('/#ask', 'lookup'), ('/#ring', 'live ring'), ('/#faq', 'faq'), ('/docs', 'docs'), ('/console', 'console')]
 
 
 def page(name, path, title, desc, body, script):
-    links = ''.join(f'<a href="{h}">{t}</a>' for h, t in LINKS)
-    sheet = ''.join(f'<a href="{h}">{t}</a>' for h, t in LINKS)
+    links = ''.join(f'<a href="{h}"{f' class="{c}"' if c else ''}>{t}</a>' for h, t, c in LINKS)
+    sheet = ''.join(f'<a href="{h}">{t}</a>' for h, t in SHEET)
     out = HEAD.format(title=title, desc=desc, site=SITE, path=path, v=V, page=name, mark=led('nfa', 3.2), links=links, sheet=sheet) + body
     out += f'\n<script type="module" src="/assets/js/{script}.js?v={V}"></script>\n</body></html>\n'
     open(os.path.join(ROOT, f'{name if name != "home" else "index"}.html'), 'w').write(out)
@@ -144,14 +145,14 @@ HOME = f'''
 <section class="band b-ink" id="leak">
   <div class="wrap">
     <div class="head"><div>{eb('01', 'the leak')}<h2 class="split">every agent wallet is an open book.</h2></div>
-      <p class="lead rv d1">agents pay for data, for compute and for each other, and every payment lands on a public chain. anyone can read an agent's balance, what it pays, who it pays and how long it can keep going. here is the same payment, printed twice.</p></div>
-    <span class="ex">an example payment</span>
+      <p class="lead rv d1">agents pay for data, for compute and for each other, and every payment lands on a public chain. anyone can read an agent's balance, what it pays, who it pays and how long it can keep going. here is one payment, printed twice.</p></div>
+    <span class="ex">one payment, printed twice</span>
     <div class="rc2" id="rcpts">
       <div class="rcpt pub"><div class="t"><span>what solana prints</span><b>public</b></div>
-        <div class="ln"><span>from</span><b>your agent</b></div><div class="ln"><span>to</span><b>data-agent</b></div><div class="ln"><span>coin</span><b data-v="USDC">USDC</b></div><div class="ln"><span>amount</span><b data-v="1,250.00">1,250.00</b></div><div class="ln"><span>your agent after</span><b data-v="48,210.77">48,210.77</b></div><div class="ln"><span>its runway</span><b data-v="38 days">38 days</b></div>
+        <div class="ln"><span>from</span><b>your agent's wallet</b></div><div class="ln"><span>to</span><b>the agent it paid</b></div><div class="ln"><span>coin</span><b data-v="which coin">which coin</b></div><div class="ln"><span>amount</span><b data-v="the exact amount">the exact amount</b></div><div class="ln"><span>your agent after</span><b data-v="its whole balance">its whole balance</b></div><div class="ln"><span>its runway</span><b data-v="anyone can work it out">anyone can work it out</b></div>
         <div class="stamp">{led('pub', 2.6)}</div><p class="foot">anyone, forever. copy-traders, competitors, the agent it just paid.</p></div>
       <div class="rcpt nfa"><div class="t"><span>what nfa prints</span><b>sealed</b></div>
-        <div class="ln"><span>from</span><b class="pub">your agent</b></div><div class="ln"><span>to</span><b class="pub">data-agent</b></div><div class="ln"><span>coin</span><b class="x" data-v="USDC">USDC</b></div><div class="ln"><span>amount</span><b class="x" data-v="1,250.00">1,250.00</b></div><div class="ln"><span>your agent after</span><b class="x" data-v="48,210.77">48,210.77</b></div><div class="ln"><span>its runway</span><b class="x" data-v="38 days">38 days</b></div>
+        <div class="ln"><span>from</span><b class="pub">your agent's wallet</b></div><div class="ln"><span>to</span><b class="pub">the agent it paid</b></div><div class="ln"><span>coin</span><b class="x" data-v="which coin">which coin</b></div><div class="ln"><span>amount</span><b class="x" data-v="the exact amount">the exact amount</b></div><div class="ln"><span>your agent after</span><b class="x" data-v="its whole balance">its whole balance</b></div><div class="ln"><span>its runway</span><b class="x" data-v="anyone can work it out">anyone can work it out</b></div>
         <div class="stamp">{led('nfa', 2.6)}</div><p class="foot">two wallets, still public. the rest, not for anyone.</p></div>
     </div>
     <div class="leakgrid stag">
@@ -228,7 +229,7 @@ HOME = f'''
         <div class="sw"><span>only pay agents it knows</span><button id="rAllow" type="button" aria-pressed="true" aria-label="only pay agents it knows"></button></div>
         <div class="meter"><div class="bar"><i id="rBar"></i></div><div class="lbl"><span>spent today</span><span id="rSpent">0.00 / 0.20 SOL</span></div></div>
       </div>
-      <div class="rv d1"><div class="sim"><span>a simulation: the same checks the kit runs</span><button class="btn btn-o btn-s" id="rRun" type="button">run again</button></div><div class="queue" id="queue"></div></div>
+      <div class="rv d1"><div class="sim"><span>example requests, checked by the same rules the kit runs. nothing is sent.</span><button class="btn btn-o btn-s" id="rRun" type="button">run again</button></div><div class="queue" id="queue"></div></div>
     </div>
   </div>
 </section>
