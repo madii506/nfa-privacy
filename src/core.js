@@ -1,5 +1,6 @@
 // nfa core: helpers, the nav, reveals, toasts, the agent's live face, and Wallet Standard (connect, sign).
 import { ledCanvas, ledSVG, cells } from './led.js';
+import Lenis from 'lenis';
 export { ledSVG };
 export const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 export const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,11 +83,39 @@ function walletInit() {
 // ---------------------------------------------------------------- motion helpers
 export function reveals(root = document) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.rv,.stag,.ledin', root).forEach(el => io.observe(el));
+  $$('.rv,.stag,.ledin,.split', root).forEach(el => io.observe(el));
 }
+// headings arrive word by word: each word sits in a clipping box and rises into place
+export function splitWords(root = document) {
+  $$('.split', root).forEach(el => {
+    if (el.dataset.split) return; el.dataset.split = '1'; let i = 0;
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const f = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) return f.append(' '); const w = document.createElement('span'), s = document.createElement('span'); w.className = 'w'; s.textContent = p; s.style.setProperty('--i', i++); w.append(s); f.append(w); });
+        n.replaceWith(f);
+      } else if (n.nodeType === 1 && n.tagName !== 'svg') walk(n);
+    });
+    walk(el);
+  });
+}
+// smooth scrolling (skipped when the visitor asks for less motion), and in-page links that glide
+export let lenis = null;
+function smooth() {
+  if (RM) return;
+  try { lenis = new Lenis({ lerp: 0.09, autoRaf: true }); window.__lenis = lenis; } catch (e) { lenis = null; return; }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const u = new URL(a.href, location.href); if (u.host !== location.host || u.pathname !== location.pathname || u.hash.length < 2) return;
+    const t = document.getElementById(decodeURIComponent(u.hash.slice(1))); if (!t) return;
+    e.preventDefault(); lenis.scrollTo(t, { offset: t.id === 'top' ? 0 : -60, duration: 1.5 }); history.replaceState(null, '', u.hash);
+  });
+  if (location.hash.length > 1) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) setTimeout(() => lenis.scrollTo(t, { offset: -60, immediate: true }), 60); }
+}
+export function scrollToEl(el, offset = -90) { if (!el) return; if (lenis) lenis.scrollTo(el, { offset, duration: 1.1 }); else el.scrollIntoView({ block: 'start' }); }
 export function countTo(el, to, fmt = v => num(v, 0), ms = 1300) { if (!el) return; if (to == null || !isFinite(to)) { el.textContent = '—'; return; } if (RM) { el.textContent = fmt(to); return; } const from = +(el.dataset.v || 0), t0 = performance.now(); el.dataset.v = to; const st = now => { const u = clamp((now - t0) / ms), e = 1 - Math.pow(1 - u, 3); el.textContent = fmt(from + (to - from) * e); if (u < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
 export function boot() {
-  walletInit(); reveals();
+  splitWords(); walletInit(); reveals(); smooth();
   const top = $('.top'), prog = $('.prog'); const onS = () => { top && top.classList.toggle('solid', scrollY > 30); prog && prog.style.setProperty('--p', clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4)); };
   addEventListener('scroll', onS, { passive: true }); onS();
   const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'; $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === path));

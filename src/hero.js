@@ -99,7 +99,8 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
   const RC = new THREE.Vector3(8.0, 6.3, -15), RR = 7.4, N = small ? 180 : 260;
   const ring = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), N * 2);
   const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color(); let k = 0; const ang = [];
-  for (const [r, size, off] of [[RR, lowPower ? 0.11 : 0.085, 0], [RR - 0.32, lowPower ? 0.085 : 0.065, 0.5]]) for (let i = 0; i < N; i++) { const a = (i + off) / N * Math.PI * 2; ang.push(a); sc.setScalar(size); mm.compose(new THREE.Vector3(RC.x + Math.cos(a) * r, RC.y + Math.sin(a) * r, RC.z), q, sc); ring.setMatrixAt(k, mm); ring.setColorAt(k, col.setScalar(3.2)); k++; }
+  const rpos = [], rsz = [];
+  for (const [r, size, off] of [[RR, lowPower ? 0.11 : 0.085, 0], [RR - 0.32, lowPower ? 0.085 : 0.065, 0.5]]) for (let i = 0; i < N; i++) { const a = (i + off) / N * Math.PI * 2; ang.push(a); const v = new THREE.Vector3(RC.x + Math.cos(a) * r, RC.y + Math.sin(a) * r, RC.z); rpos.push(v); rsz.push(size); sc.setScalar(size); mm.compose(v, q, sc); ring.setMatrixAt(k, mm); ring.setColorAt(k, col.setScalar(3.2)); k++; }
   scene.add(ring);
   const pc = document.createElement('canvas'); pc.width = pc.height = 128; const pg = pc.getContext('2d'); const rg = pg.createRadialGradient(64, 64, 0, 64, 64, 64);
   rg.addColorStop(0, 'rgba(150,170,255,0.55)'); rg.addColorStop(0.6, 'rgba(90,110,255,0.22)'); rg.addColorStop(0.96, 'rgba(70,90,255,0.10)'); rg.addColorStop(1, 'rgba(70,90,255,0)'); pg.fillStyle = rg; pg.fillRect(0, 0, 128, 128);
@@ -119,8 +120,24 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
 
   // the crew
   const F = small ? [[5.6, 1.4, 0.0], [3.0, -1.6, 0.1], [8.4, -1.2, -0.2]] : [[8.4, 4.2, -0.12], [5.3, -0.4, 0.1], [3.2, -5.2, 0.14], [14.6, -2.2, -0.3], [11.4, -7.5, -0.2]];
-  const crew = F.map(([x, z, ry], i) => { const a = agent('nfa'); a.g.position.set(x, 0, z); a.g.rotation.y = ry * 0.5; a.head.rotation.y = ry * 0.6; a.phase = i * 1.7; a.speed = 3.6 + (i % 3) * 0.25; scene.add(a.g); return a; });
+  const crew = F.map(([x, z, ry], i) => { const a = agent('nfa'); a.g.position.set(x, 0, z); a.g.rotation.y = ry * 0.5; a.head.rotation.y = a.hry = ry * 0.6; a.phase = i * 1.7; a.speed = 3.6 + (i % 3) * 0.25; scene.add(a.g); return a; });
   const lead = crew[0];
+  crew.forEach(a => { a.z0 = a.g.position.z; });
+
+  // the entrance: the ring draws itself from the top, clockwise, and the crew walks out of the dark
+  const INTRO = 3.2; let introDone = false;
+  const eOut = u => 1 - Math.pow(1 - u, 3), eBack = u => { const s = 1.9; return 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2); };
+  function intro(t) {
+    const done = t >= INTRO;
+    for (let i = 0; i < rpos.length; i++) {
+      const a = ang[i], d = (((Math.PI / 2 - a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2), u = done ? 1 : Math.min(1, Math.max(0, (t - 0.15 - d * 1.5) / 0.45));
+      sc.setScalar(rsz[i] * (u <= 0 ? 0.0001 : eBack(u))); mm.compose(rpos[i], q, sc); ring.setMatrixAt(i, mm);
+    }
+    ring.instanceMatrix.needsUpdate = true;
+    portal.material.opacity = 0.9 * (done ? 1 : eOut(Math.min(1, Math.max(0, (t - 0.4) / 1.6))));
+    crew.forEach((a, i) => { const u = done ? 1 : eOut(Math.min(1, Math.max(0, (t - i * 0.12) / 2.8))); a.g.position.z = a.z0 - (1 - u) * 11; });
+    if (done) introDone = true;
+  }
 
   const cam = new THREE.PerspectiveCamera(small ? 40 : 30, 1, 0.1, 300);
   const C0 = small ? { p: new THREE.Vector3(5.4, 3.0, 27), l: new THREE.Vector3(5.8, 4.4, 0) } : { p: new THREE.Vector3(-1.2, 2.2, 25.5), l: new THREE.Vector3(6.2, 5.0, 0) };
@@ -130,7 +147,7 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setSize(w, h, false); cam.aspect = w / h;
     // keep the crew right of the copy on wide screens: shift the view like a tilt-shift lens
-    if (!small) cam.setViewOffset(w, h, -0.24 * w, 0, w, h); else cam.setViewOffset(w, h, 0, 0.2 * h, w, h);
+    if (!small) cam.setViewOffset(w, h, -0.275 * w, 0, w, h); else cam.setViewOffset(w, h, 0, 0.2 * h, w, h);
     cam.updateProjectionMatrix(); if (composer) { composer.setPixelRatio(DPR); composer.setSize(w, h); }
   }
   size(); addEventListener('resize', size);
@@ -158,6 +175,7 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
     if (now - lastDraw < (lowPower ? 33 : 16)) return; lastDraw = now;
     const dt = Math.min(0.05, clock.getDelta()); t += dt;
     crew.forEach(a => pose(a, t));
+    if (!introDone) intro(t);
     for (let i = 0; i < DN; i++) { const d = dp[i]; d.p.z += dt * 1.6; d.p.y += Math.sin(t * 0.6 + d.w) * dt * 0.08; if (d.p.z > 9) d.p.z -= 25; sc.setScalar(d.s); mm.compose(d.p, q, sc); dust.setMatrixAt(i, mm); }
     dust.instanceMatrix.needsUpdate = true;
     const sweep = (t * 0.7) % (Math.PI * 2);
@@ -166,6 +184,7 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
     crew.forEach((a, i) => { a.bulb.material.emissiveIntensity = 1.4 + Math.max(0, Math.sin(t * 2.4 + i)) * 2.2; });
     if (t > nextSay) { sayI = (sayI + 1) % ANS.length; lead.face.set(ANS[sayI]); nextSay = t + (ANS[sayI] === 'nfa' ? 3.2 : 0.9); }
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
+    crew.forEach((a, i) => { a.head.rotation.y = a.hry + mx * (0.95 - i * 0.1); a.head.rotation.x = my * 0.38 - 0.02; });
     cam.position.set(C0.p.x + mx * 1.4, C0.p.y - my * 0.8 + scrollP * 1.2, C0.p.z - scrollP * 5);
     cam.lookAt(C0.l.x + mx * 0.6, C0.l.y - my * 0.3 + scrollP * 1.0, C0.l.z);
     composer ? composer.render(dt) : renderer.render(scene, cam);
@@ -174,7 +193,7 @@ export function hero(canvas, { reduced = false, onReady } = {}) {
   const stop = () => { running = false; cancelAnimationFrame(raf); };
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; visible && !document.hidden ? start() : stop(); }); io.observe(canvas);
   document.addEventListener('visibilitychange', () => { document.hidden ? stop() : visible && start(); });
-  crew.forEach(a => pose(a, 0.4)); cam.position.copy(C0.p); cam.lookAt(C0.l);
+  crew.forEach(a => pose(a, 0.4)); intro(reduced ? 99 : 0); cam.position.copy(C0.p); cam.lookAt(C0.l);
   composer ? composer.render() : renderer.render(scene, cam);
   onReady && onReady();
   if (!reduced) start();
