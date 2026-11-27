@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>nfa · console</title>
+<meta name="description" content="give an agent a private wallet on Solana Privacy Rings: its key lives in this tab, and it pays in private under your rules.">
+<meta name="theme-color" content="#05071f">
+<link rel="icon" href="/assets/img/fav.svg" type="image/svg+xml"><link rel="icon" href="/assets/img/fav-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/img/touch-180.png">
+<meta property="og:type" content="website"><meta property="og:title" content="nfa: the privacy layer for agents"><meta property="og:description" content="give an agent a private wallet on Solana Privacy Rings: its key lives in this tab, and it pays in private under your rules.">
+<meta property="og:image" content="https://nfa-privacy.vercel.app/assets/img/og.jpg"><meta property="og:url" content="https://nfa-privacy.vercel.app/console">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://nfa-privacy.vercel.app/assets/img/og.jpg">
+<link rel="preload" href="/assets/fonts/disp-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/n.css?v=2">
+</head>
+<body data-page="console">
+<div class="prog"></div>
+<header class="top">
+  <a class="mark" href="/" aria-label="nfa home"><svg class="led" viewBox="0 0 54.4 22.4" width="54.4" height="22.4" fill="currentColor" role="img" aria-label="nfa"><circle cx="27.2" cy="1.6" r="1.344"/><circle cx="30.4" cy="1.6" r="1.344"/><circle cx="33.6" cy="1.6" r="1.344"/><circle cx="24" cy="4.8" r="1.344"/><circle cx="1.6" cy="8" r="1.344"/><circle cx="8" cy="8" r="1.344"/><circle cx="11.2" cy="8" r="1.344"/><circle cx="24" cy="8" r="1.344"/><circle cx="43.2" cy="8" r="1.344"/><circle cx="46.4" cy="8" r="1.344"/><circle cx="49.6" cy="8" r="1.344"/><circle cx="1.6" cy="11.2" r="1.344"/><circle cx="4.8" cy="11.2" r="1.344"/><circle cx="14.4" cy="11.2" r="1.344"/><circle cx="20.8" cy="11.2" r="1.344"/><circle cx="24" cy="11.2" r="1.344"/><circle cx="27.2" cy="11.2" r="1.344"/><circle cx="30.4" cy="11.2" r="1.344"/><circle cx="52.8" cy="11.2" r="1.344"/><circle cx="1.6" cy="14.4" r="1.344"/><circle cx="14.4" cy="14.4" r="1.344"/><circle cx="24" cy="14.4" r="1.344"/><circle cx="43.2" cy="14.4" r="1.344"/><circle cx="46.4" cy="14.4" r="1.344"/><circle cx="49.6" cy="14.4" r="1.344"/><circle cx="52.8" cy="14.4" r="1.344"/><circle cx="1.6" cy="17.6" r="1.344"/><circle cx="14.4" cy="17.6" r="1.344"/><circle cx="24" cy="17.6" r="1.344"/><circle cx="40" cy="17.6" r="1.344"/><circle cx="52.8" cy="17.6" r="1.344"/><circle cx="1.6" cy="20.8" r="1.344"/><circle cx="14.4" cy="20.8" r="1.344"/><circle cx="24" cy="20.8" r="1.344"/><circle cx="43.2" cy="20.8" r="1.344"/><circle cx="46.4" cy="20.8" r="1.344"/><circle cx="49.6" cy="20.8" r="1.344"/><circle cx="52.8" cy="20.8" r="1.344"/></svg></a>
+  <nav class="nav"><a href="/">home</a><a href="/console">console</a><a href="/docs">docs</a><a href="/#kit">kit</a><a href="/#ring">live ring</a></nav>
+  <div class="right"><button class="wbtn" id="wbtn" type="button"><span class="d"></span><span class="t">connect</span></button><button class="menu" type="button" aria-label="menu">≡</button></div>
+</header>
+<div class="sheet"><button class="x" type="button" aria-label="close">✕</button><a href="/">home</a><a href="/console">console</a><a href="/docs">docs</a><a href="/#kit">kit</a><a href="/#ring">live ring</a></div>
+
+<main class="b-night" style="min-height:100svh">
+<section class="phead"><div class="wrap">
+  <div class="eb"><span class="num"><svg class="led" viewBox="0 0 51 21" width="51" height="21" fill="currentColor" role="img" aria-label="nfa"><circle cx="25.5" cy="1.5" r="1.26"/><circle cx="28.5" cy="1.5" r="1.26"/><circle cx="31.5" cy="1.5" r="1.26"/><circle cx="22.5" cy="4.5" r="1.26"/><circle cx="1.5" cy="7.5" r="1.26"/><circle cx="7.5" cy="7.5" r="1.26"/><circle cx="10.5" cy="7.5" r="1.26"/><circle cx="22.5" cy="7.5" r="1.26"/><circle cx="40.5" cy="7.5" r="1.26"/><circle cx="43.5" cy="7.5" r="1.26"/><circle cx="46.5" cy="7.5" r="1.26"/><circle cx="1.5" cy="10.5" r="1.26"/><circle cx="4.5" cy="10.5" r="1.26"/><circle cx="13.5" cy="10.5" r="1.26"/><circle cx="19.5" cy="10.5" r="1.26"/><circle cx="22.5" cy="10.5" r="1.26"/><circle cx="25.5" cy="10.5" r="1.26"/><circle cx="28.5" cy="10.5" r="1.26"/><circle cx="49.5" cy="10.5" r="1.26"/><circle cx="1.5" cy="13.5" r="1.26"/><circle cx="13.5" cy="13.5" r="1.26"/><circle cx="22.5" cy="13.5" r="1.26"/><circle cx="40.5" cy="13.5" r="1.26"/><circle cx="43.5" cy="13.5" r="1.26"/><circle cx="46.5" cy="13.5" r="1.26"/><circle cx="49.5" cy="13.5" r="1.26"/><circle cx="1.5" cy="16.5" r="1.26"/><circle cx="13.5" cy="16.5" r="1.26"/><circle cx="22.5" cy="16.5" r="1.26"/><circle cx="37.5" cy="16.5" r="1.26"/><circle cx="49.5" cy="16.5" r="1.26"/><circle cx="1.5" cy="19.5" r="1.26"/><circle cx="13.5" cy="19.5" r="1.26"/><circle cx="22.5" cy="19.5" r="1.26"/><circle cx="40.5" cy="19.5" r="1.26"/><circle cx="43.5" cy="19.5" r="1.26"/><circle cx="46.5" cy="19.5" r="1.26"/><circle cx="49.5" cy="19.5" r="1.26"/></svg></span><span>the agent console</span></div>
+  <h1 class="rv">give an agent a private wallet.</h1>
+  <p class="lead rv d1">make an agent here, or bring its key. it gets a private address on solana privacy rings, you fund it, and it pays in private under your rules. its key lives in this tab.</p>
+</div></section>
+<section><div class="wrap con">
+  <div>
+    <div class="sys" id="sys"><span id="sRpc" class="wait"><i></i>solana rpc</span><span id="sKey" class="wait"><i></i>helius key</span><span id="sPv" class="wait"><i></i>prover attestation</span><span id="sSdk" class="wait"><i></i>privacy rings SDK</span></div>
+    <div class="stepc" id="c1"><span class="n">1</span><div><b>an agent</b><p id="c1p">make a new key for it, or bring one.</p></div><div class="bt" style="display:flex;gap:8px"><button class="btn btn-w btn-s" id="bNew" type="button">new agent</button><button class="btn btn-o btn-s" id="bImp" type="button">import</button></div></div>
+    <div class="stepc" id="c2"><span class="n">2</span><div><b>its private address</b><p id="c2p">derived from its key, right here.</p></div></div>
+    <div class="stepc" id="c3"><span class="n">3</span><div><b>fund it</b><p id="c3p">it pays its own fees. send it a little SOL.</p></div><button class="btn btn-o btn-s" id="bFund" type="button">fund 0.02</button></div>
+    <div class="stepc" id="c4"><span class="n">4</span><div><b>register</b><p id="c4p">one public transaction, so others can pay it privately.</p></div><button class="btn btn-o btn-s" id="bReg" type="button">register</button></div>
+    <div class="log" id="keyPanel"><h3>its key</h3><p class="lead" style="font-size:14px">it lives in this browser only. export it to run the same agent with the kit or the MCP server.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-o btn-s" id="bExp" type="button">show key</button><button class="btn btn-o btn-s" id="bMcp" type="button">copy MCP config</button><button class="btn btn-o btn-s" id="bForget" type="button">forget agent</button></div><div class="keybox hide" id="keyBox"></div></div>
+  </div>
+  <div>
+    <div class="agentcard"><div class="agentbox" id="conAgent"><img src="/assets/img/agent.webp" alt="" width="1100" height="1100"><canvas class="face" width="420" height="286"></canvas></div>
+      <div><small>private balance</small><div class="bal" id="pBal"><svg class="led" viewBox="0 0 68 28" width="68" height="28" fill="currentColor" role="img" aria-label="nfa"><circle cx="34" cy="2" r="1.68"/><circle cx="38" cy="2" r="1.68"/><circle cx="42" cy="2" r="1.68"/><circle cx="30" cy="6" r="1.68"/><circle cx="2" cy="10" r="1.68"/><circle cx="10" cy="10" r="1.68"/><circle cx="14" cy="10" r="1.68"/><circle cx="30" cy="10" r="1.68"/><circle cx="54" cy="10" r="1.68"/><circle cx="58" cy="10" r="1.68"/><circle cx="62" cy="10" r="1.68"/><circle cx="2" cy="14" r="1.68"/><circle cx="6" cy="14" r="1.68"/><circle cx="18" cy="14" r="1.68"/><circle cx="26" cy="14" r="1.68"/><circle cx="30" cy="14" r="1.68"/><circle cx="34" cy="14" r="1.68"/><circle cx="38" cy="14" r="1.68"/><circle cx="66" cy="14" r="1.68"/><circle cx="2" cy="18" r="1.68"/><circle cx="18" cy="18" r="1.68"/><circle cx="30" cy="18" r="1.68"/><circle cx="54" cy="18" r="1.68"/><circle cx="58" cy="18" r="1.68"/><circle cx="62" cy="18" r="1.68"/><circle cx="66" cy="18" r="1.68"/><circle cx="2" cy="22" r="1.68"/><circle cx="18" cy="22" r="1.68"/><circle cx="30" cy="22" r="1.68"/><circle cx="50" cy="22" r="1.68"/><circle cx="66" cy="22" r="1.68"/><circle cx="2" cy="26" r="1.68"/><circle cx="18" cy="26" r="1.68"/><circle cx="30" cy="26" r="1.68"/><circle cx="54" cy="26" r="1.68"/><circle cx="58" cy="26" r="1.68"/><circle cx="62" cy="26" r="1.68"/><circle cx="66" cy="26" r="1.68"/></svg></div><div class="row"><button class="btn btn-o btn-s" id="bSync" type="button">sync</button><button class="btn btn-o btn-s" id="bRead" type="button">read with its key</button></div><p class="msg" id="pMsg">public SOL: <b id="pubSol">—</b></p></div></div>
+    <div class="acts"><div class="tabs" id="aTabs"><button class="on" data-a="shield" type="button">shield</button><button data-a="pay" type="button">pay</button><button data-a="withdraw" type="button">withdraw</button><button data-a="rules" type="button">rules</button></div>
+      <div class="body">
+        <p class="say" id="aSay"></p>
+        <div id="formMove">
+          <div class="field" id="fToW"><label for="fTo">to</label><div class="inp"><input id="fTo" placeholder="a solana wallet" autocomplete="off" spellcheck="false"></div></div>
+          <div class="field"><label for="fAmt">amount</label><div class="inp"><input id="fAmt" inputmode="decimal" placeholder="0.01"><em>SOL</em></div></div>
+          <div class="sum" id="fSum"></div>
+          <button class="btn btn-w" id="fGo" type="button" style="width:100%">shield</button>
+        </div>
+        <div id="formRules" class="hide">
+          <div class="field"><label for="cMax">most per payment</label><div class="inp"><input id="cMax" inputmode="decimal" value="0.05"><em>SOL</em></div></div>
+          <div class="field"><label for="cDay">most per day</label><div class="inp"><input id="cDay" inputmode="decimal" value="0.2"><em>SOL</em></div></div>
+          <div class="field"><label for="cAllow">only these wallets (one per line, empty = anyone)</label><div class="inp" style="height:auto;padding:10px 14px"><textarea id="cAllow" rows="3" style="width:100%;background:none;border:0;outline:0;resize:vertical;font:500 13px/1.5 JB"></textarea></div></div>
+          <p class="msg" id="cMsg">checked before anything is proved, like the kit.</p>
+        </div>
+        <p class="msg" id="fMsg"></p>
+      </div></div>
+    <div class="log"><h3>what it did</h3><div id="log"><div class="l"><span>nothing yet</span></div></div></div>
+  </div>
+</div></section>
+</main>
+
+<script type="module" src="/assets/js/console.js?v=2"></script>
+</body></html>

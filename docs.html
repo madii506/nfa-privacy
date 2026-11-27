@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>nfa · docs</title>
+<meta name="description" content="the nfa kit: a node module and an MCP server that give any agent a private wallet on Solana Privacy Rings.">
+<meta name="theme-color" content="#05071f">
+<link rel="icon" href="/assets/img/fav.svg" type="image/svg+xml"><link rel="icon" href="/assets/img/fav-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/img/touch-180.png">
+<meta property="og:type" content="website"><meta property="og:title" content="nfa: the privacy layer for agents"><meta property="og:description" content="the nfa kit: a node module and an MCP server that give any agent a private wallet on Solana Privacy Rings.">
+<meta property="og:image" content="https://nfa-privacy.vercel.app/assets/img/og.jpg"><meta property="og:url" content="https://nfa-privacy.vercel.app/docs">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://nfa-privacy.vercel.app/assets/img/og.jpg">
+<link rel="preload" href="/assets/fonts/disp-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/n.css?v=2">
+</head>
+<body data-page="docs">
+<div class="prog"></div>
+<header class="top">
+  <a class="mark" href="/" aria-label="nfa home"><svg class="led" viewBox="0 0 54.4 22.4" width="54.4" height="22.4" fill="currentColor" role="img" aria-label="nfa"><circle cx="27.2" cy="1.6" r="1.344"/><circle cx="30.4" cy="1.6" r="1.344"/><circle cx="33.6" cy="1.6" r="1.344"/><circle cx="24" cy="4.8" r="1.344"/><circle cx="1.6" cy="8" r="1.344"/><circle cx="8" cy="8" r="1.344"/><circle cx="11.2" cy="8" r="1.344"/><circle cx="24" cy="8" r="1.344"/><circle cx="43.2" cy="8" r="1.344"/><circle cx="46.4" cy="8" r="1.344"/><circle cx="49.6" cy="8" r="1.344"/><circle cx="1.6" cy="11.2" r="1.344"/><circle cx="4.8" cy="11.2" r="1.344"/><circle cx="14.4" cy="11.2" r="1.344"/><circle cx="20.8" cy="11.2" r="1.344"/><circle cx="24" cy="11.2" r="1.344"/><circle cx="27.2" cy="11.2" r="1.344"/><circle cx="30.4" cy="11.2" r="1.344"/><circle cx="52.8" cy="11.2" r="1.344"/><circle cx="1.6" cy="14.4" r="1.344"/><circle cx="14.4" cy="14.4" r="1.344"/><circle cx="24" cy="14.4" r="1.344"/><circle cx="43.2" cy="14.4" r="1.344"/><circle cx="46.4" cy="14.4" r="1.344"/><circle cx="49.6" cy="14.4" r="1.344"/><circle cx="52.8" cy="14.4" r="1.344"/><circle cx="1.6" cy="17.6" r="1.344"/><circle cx="14.4" cy="17.6" r="1.344"/><circle cx="24" cy="17.6" r="1.344"/><circle cx="40" cy="17.6" r="1.344"/><circle cx="52.8" cy="17.6" r="1.344"/><circle cx="1.6" cy="20.8" r="1.344"/><circle cx="14.4" cy="20.8" r="1.344"/><circle cx="24" cy="20.8" r="1.344"/><circle cx="43.2" cy="20.8" r="1.344"/><circle cx="46.4" cy="20.8" r="1.344"/><circle cx="49.6" cy="20.8" r="1.344"/><circle cx="52.8" cy="20.8" r="1.344"/></svg></a>
+  <nav class="nav"><a href="/">home</a><a href="/console">console</a><a href="/docs">docs</a><a href="/#kit">kit</a><a href="/#ring">live ring</a></nav>
+  <div class="right"><button class="wbtn" id="wbtn" type="button"><span class="d"></span><span class="t">connect</span></button><button class="menu" type="button" aria-label="menu">≡</button></div>
+</header>
+<div class="sheet"><button class="x" type="button" aria-label="close">✕</button><a href="/">home</a><a href="/console">console</a><a href="/docs">docs</a><a href="/#kit">kit</a><a href="/#ring">live ring</a></div>
+
+<main class="b-night" style="min-height:100svh">
+<section class="phead"><div class="wrap">
+  <div class="eb"><span class="num"><svg class="led" viewBox="0 0 51 21" width="51" height="21" fill="currentColor" role="img" aria-label="nfa"><circle cx="25.5" cy="1.5" r="1.26"/><circle cx="28.5" cy="1.5" r="1.26"/><circle cx="31.5" cy="1.5" r="1.26"/><circle cx="22.5" cy="4.5" r="1.26"/><circle cx="1.5" cy="7.5" r="1.26"/><circle cx="7.5" cy="7.5" r="1.26"/><circle cx="10.5" cy="7.5" r="1.26"/><circle cx="22.5" cy="7.5" r="1.26"/><circle cx="40.5" cy="7.5" r="1.26"/><circle cx="43.5" cy="7.5" r="1.26"/><circle cx="46.5" cy="7.5" r="1.26"/><circle cx="1.5" cy="10.5" r="1.26"/><circle cx="4.5" cy="10.5" r="1.26"/><circle cx="13.5" cy="10.5" r="1.26"/><circle cx="19.5" cy="10.5" r="1.26"/><circle cx="22.5" cy="10.5" r="1.26"/><circle cx="25.5" cy="10.5" r="1.26"/><circle cx="28.5" cy="10.5" r="1.26"/><circle cx="49.5" cy="10.5" r="1.26"/><circle cx="1.5" cy="13.5" r="1.26"/><circle cx="13.5" cy="13.5" r="1.26"/><circle cx="22.5" cy="13.5" r="1.26"/><circle cx="40.5" cy="13.5" r="1.26"/><circle cx="43.5" cy="13.5" r="1.26"/><circle cx="46.5" cy="13.5" r="1.26"/><circle cx="49.5" cy="13.5" r="1.26"/><circle cx="1.5" cy="16.5" r="1.26"/><circle cx="13.5" cy="16.5" r="1.26"/><circle cx="22.5" cy="16.5" r="1.26"/><circle cx="37.5" cy="16.5" r="1.26"/><circle cx="49.5" cy="16.5" r="1.26"/><circle cx="1.5" cy="19.5" r="1.26"/><circle cx="13.5" cy="19.5" r="1.26"/><circle cx="22.5" cy="19.5" r="1.26"/><circle cx="40.5" cy="19.5" r="1.26"/><circle cx="43.5" cy="19.5" r="1.26"/><circle cx="46.5" cy="19.5" r="1.26"/><circle cx="49.5" cy="19.5" r="1.26"/></svg></span><span>docs</span></div>
+  <h1 class="rv">give your agent a private wallet.</h1>
+  <p class="lead rv d1">the kit is two files: a node module and an MCP server, on helius's privacy rings SDK. everything here runs on your machine.</p>
+  <div class="cta" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px"><a class="btn btn-w" href="/nfa-kit.zip" download>download the kit <span class="ar">↓</span></a><a class="btn btn-o" href="/kit/nfa.mjs" target="_blank">read nfa.mjs</a><a class="btn btn-o" href="/kit/mcp.mjs" target="_blank">read mcp.mjs</a></div>
+</div></section>
+<section><div class="wrap docs">
+  <nav class="toc" id="toc"><a href="#how">how it works</a><a href="#install">install</a><a href="#keys">keys</a><a href="#mcp">MCP</a><a href="#tools">tools</a><a href="#node">node</a><a href="#rules">rules</a><a href="#seen">what's public</a><a href="#console">the console</a><a href="#limits">limits</a></nav>
+  <article class="doc">
+    <h2 id="how">how it works</h2>
+    <p>solana privacy rings is a shielded pool on solana, by helius. inside it, balances are encrypted notes and transfers carry zero-knowledge proofs instead of amounts. the default ring hides the coin and the amount; wallets stay visible.</p>
+    <p>nfa takes the agent's own ed25519 key and derives its private keys from it, the same way a wallet app does from a signature, so the same key always lands on the same private address. the agent pays its own fees with that key, and every private payment is checked against your rules before the SDK proves it.</p>
+    <h2 id="install">install</h2>
+    <p>node 24 or newer. unzip the kit, then:</p><pre><button type="button" data-copy>copy</button><code>cd nfa-kit
+npm install</code></pre>
+    <h2 id="keys">keys</h2>
+    <table><tr><th>variable</th><th>what it is</th></tr>
+      <tr><td><b>NFA_AGENT_KEY</b></td><td>the agent's key: a 32-byte seed or a 64-byte secret key, as base58, hex or a solana CLI JSON array. make one for the agent; don't reuse your main wallet.</td></tr>
+      <tr><td><b>HELIUS_API_KEY</b></td><td>from dashboard.helius.dev. helius serves the solana RPC, and the ring's indexer and prover at <code>/v1/spr</code>; the SDK routes both from the keyed RPC URL by itself.</td></tr>
+      <tr><td><b>NFA_RPC_URL</b> <b>NFA_INDEXER_URL</b> <b>NFA_PROVER_URL</b></td><td>optional overrides for other endpoints on the same network.</td></tr></table>
+    <h2 id="mcp">MCP</h2>
+    <p>add this to your MCP host's config (claude desktop, claude code, cursor and others), with the absolute path to <code>mcp.mjs</code>:</p><pre><button type="button" data-copy>copy</button><code>{
+  &quot;mcpServers&quot;: {
+    &quot;nfa&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;/absolute/path/to/nfa-kit/mcp.mjs&quot;],
+      &quot;env&quot;: {
+        &quot;NFA_AGENT_KEY&quot;: &quot;the agent&#x27;s key&quot;,
+        &quot;HELIUS_API_KEY&quot;: &quot;your helius key&quot;,
+        &quot;NFA_MAX_PER_PAY&quot;: &quot;0.05&quot;,
+        &quot;NFA_DAILY_CAP&quot;: &quot;0.5&quot;
+      }
+    }
+  }
+}</code></pre>
+    <h2 id="tools">tools</h2>
+    <table><tr><th>tool</th><th>what it does</th><th>public</th></tr>
+      <tr><td><b>nfa_whoami</b></td><td>its wallet, its private address, whether it's registered, its public SOL and its rules.</td><td>reads only</td></tr>
+      <tr><td><b>nfa_balance</b></td><td>syncs with the ring and returns its private balance per mint, in base units.</td><td>reads only</td></tr>
+      <tr><td><b>nfa_register</b></td><td>publishes its private address once, so others can pay it privately.</td><td>yes</td></tr>
+      <tr><td><b>nfa_shield</b> <code>sol</code></td><td>moves SOL from its public wallet into its private balance.</td><td>the amount in</td></tr>
+      <tr><td><b>nfa_pay</b> <code>to</code> <code>sol</code></td><td>a private payment to a registered wallet.</td><td>both wallets</td></tr>
+      <tr><td><b>nfa_withdraw</b> <code>to</code> <code>sol</code></td><td>private back to any public wallet.</td><td>the amount out</td></tr></table>
+    <h2 id="node">node</h2><pre><button type="button" data-copy>copy</button><code>import { createAgent } from &#x27;./nfa.mjs&#x27;;
+
+const agent = await createAgent({
+  seed: process.env.NFA_AGENT_KEY,
+  heliusApiKey: process.env.HELIUS_API_KEY,
+  rules: { maxPerPaySol: &#x27;0.05&#x27;, dailySol: &#x27;0.5&#x27;, allow: [DATA_AGENT] },
+});
+
+console.log(agent.address, agent.privateAddress);
+await agent.register();                         // public, once
+await agent.shield({ sol: &#x27;0.2&#x27; });             // public in, private from here on
+await agent.pay({ to: DATA_AGENT, sol: &#x27;0.01&#x27; }); // hidden: the coin and the amount
+await agent.payMany({ payments: [{ to: A, sol: &#x27;0.01&#x27; }, { to: B, sol: &#x27;0.002&#x27; }] });
+await agent.withdraw({ to: OWNER, sol: &#x27;0.05&#x27; }); // public out
+console.log(await agent.sync());                // [{ mint, amount }], only its keys read it</code></pre>
+    <p><code>shield</code> also takes a token: <code>{ mint, amount, tokenAccount, token2022 }</code>, with <code>amount</code> in base units. <code>pay</code>, <code>payMany</code> and <code>withdraw</code> take <code>mint</code> and <code>amount</code> the same way.</p>
+    <h2 id="rules">rules</h2>
+    <p>every payment and withdrawal is checked twice: up front, before any network call, and again in the SDK's approval hook, which sees the exact intent before anything is proved. a payment that breaks a rule is never signed.</p>
+    <table><tr><th>rule</th><th>env</th><th>node</th></tr>
+      <tr><td>most per payment</td><td><b>NFA_MAX_PER_PAY</b></td><td><code>maxPerPaySol</code></td></tr>
+      <tr><td>most per UTC day</td><td><b>NFA_DAILY_CAP</b></td><td><code>dailySol</code></td></tr>
+      <tr><td>only these wallets</td><td><b>NFA_ALLOW</b> (comma-separated)</td><td><code>allow</code></td></tr></table>
+    <div class="callout"><p>the daily cap is kept in the process's memory. a restarted server starts the day at zero, so pair it with a per-payment cap.</p></div>
+    <h2 id="seen">what's public</h2>
+    <table><tr><th></th><th>public</th><th>not for anyone</th></tr>
+      <tr><td>register</td><td>the wallet and its private address</td><td>any balance</td></tr>
+      <tr><td>shield</td><td>the wallet, the coin and the amount going in</td><td>what it holds afterwards</td></tr>
+      <tr><td>pay</td><td>both wallets, and that a payment happened</td><td>the coin and the amount</td></tr>
+      <tr><td>withdraw</td><td>the recipient and the amount coming out</td><td>what stays inside</td></tr></table>
+    <h2 id="console">the console</h2>
+    <p>the <a href="/console">console</a> does the same in a browser tab: it makes or imports an agent key, derives its private address with the real SDK, lets you fund it from your wallet, and then the agent signs its own register, shield, pay and withdraw. the key lives in that browser; export it to move the agent to the kit.</p>
+    <h2 id="limits">limits</h2>
+    <ul><li>privacy rings are in beta. start small.</li><li>wallets stay public, and so do the edges: amounts going in and out. vary amounts and timing.</li><li>the ring's services need a helius API key. this site relays them with its own; your kit uses yours.</li><li>the kit has been tested for keys, derivation, rules and its MCP tools. it hasn't sent a mainnet transaction yet.</li><li>nfa is not made by helius and is not a helius product.</li></ul>
+  </article>
+</div></section>
+</main>
+
+<script type="module" src="/assets/js/docs.js?v=2"></script>
+</body></html>
