@@ -34,6 +34,15 @@ ringRead().then(r => { const c = $('#hLive'); if (c && r.hour != null) { c.inner
   }
 }
 
+// ---------------------------------------------------------------- the nav follows the section you're reading
+{
+  const nav = $('.nav'), MAP = { day: '/#day', what: '/#day', talk: '/#talk', rules: '/#rules', kit: '/#kit', hood: '/#kit', ask: '/#ask', ring: '/#ring', faq: '/#faq' };
+  if (nav && nav._set) {
+    const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const h = MAP[e.target.id]; const a = h && $(`a[href="${h}"]`, nav); nav._set(a && a.offsetParent ? a : null); } }), { rootMargin: '-45% 0px -54% 0px' });
+    $$('main > section').forEach(s => o.observe(s));
+  }
+}
+
 // ---------------------------------------------------------------- the big line: drifts on its own, leans into your scroll
 {
   const tr = $('#bigmq');
@@ -173,7 +182,8 @@ io($('#rcpts'), async root => {
   const CODE = {
     mcp: { fn: 'mcp.json', raw: `{\n  "mcpServers": {\n    "nfa": {\n      "command": "node",\n      "args": ["/path/to/nfa-kit/mcp.mjs"],\n      "env": {\n        "NFA_AGENT_KEY": "the agent's key",\n        "HELIUS_API_KEY": "your helius key",\n        "NFA_MAX_PER_PAY": "0.05",\n        "NFA_DAILY_CAP": "0.5"\n      }\n    }\n  }\n}` },
     node: { fn: 'agent.mjs', raw: `import { createAgent } from './nfa.mjs';\n\nconst agent = await createAgent({\n  seed: process.env.NFA_AGENT_KEY,\n  heliusApiKey: process.env.HELIUS_API_KEY,\n  rules: { maxPerPaySol: '0.05', dailySol: '0.5' },\n});\n\nawait agent.register();                  // public, once\nawait agent.shield({ sol: '0.2' });      // in, then sealed\nawait agent.pay({ to: DATA_AGENT, sol: '0.01' });\nconsole.log(await agent.sync());         // only its keys read it` },
-    tools: { fn: 'your agent', raw: `you   › what's your balance?\nagent › nfa_balance\n        synced with the ring. i can read it for you.\n        anyone else reading the chain gets: nfa\n\nyou   › pay data-agent 0.01 for the feed\nagent › nfa_pay { to: "data-agent", sol: "0.01" }\n        sent. the chain sees two wallets. amount: nfa\n\nyou   › now send 0.3 to this new wallet\nagent › nfa_pay refused: over the 0.05 SOL cap.\n        nothing was signed.` },
+    tools: { fn: 'your agent', raw: `you   › what's your balance?\nagent › nfa_balance\n        synced with the ring. i can read it for you.\n        anyone else reading the chain gets: nfa\n\nyou   › pay data-agent 0.01 for the feed\nagent › nfa_pay { to: "data-agent", sol: "0.01" }\n        the chain will see two wallets and a proof.
+        the amount: nfa\n\nyou   › now send 0.3 to this new wallet\nagent › nfa_pay refused: over the 0.05 SOL cap.\n        nothing was signed.` },
   };
   const hl = raw => esc(raw).replace(/(\/\/[^\n]*)/g, '<span class="c">$1</span>').replace(/(&quot;[^&\n]*?&quot;|'[^'\n]*')/g, '<span class="s">$1</span>').replace(/\b(import|from|const|await)\b/g, '<span class="k">$1</span>').replace(/\b(\d+\.\d+)\b/g, '<span class="n">$1</span>').replace(/^(you|agent)(\s+›)/gm, '<span class="k">$1</span>$2');
   const pre = $('#tCode'); let cur = 'mcp', typing = 0;
@@ -298,7 +308,7 @@ io($('#rcpts'), async root => {
         <h4>programs it called</h4>${t.programs.map(p => `<div class="li"><span>${acct(p)}</span><span class="fa">${p === RINGP ? '<b class="rg">privacy rings</b>' : esc(PROG[p] || 'a program')}</span></div>`).join('')}</div>
         <div><h4>public balance changes</h4>${t.sol.length ? t.sol.map(x => `<div class="li"><span>${acct(x.account)}</span><span class="${x.lamports > 0 ? 'p' : 'm'}">${x.lamports > 0 ? '+' : '−'}${SOL(Math.abs(x.lamports))} SOL</span></div>`).join('') : '<div class="li"><span class="fa">no SOL moved in public</span></div>'}
         ${t.tokens.map(x => `<div class="li"><span>${x.owner ? acct(x.owner) : '—'}</span><span class="${x.amount > 0 ? 'p' : 'm'}">${x.amount > 0 ? '+' : '−'}${num(Math.abs(x.amount), 6)} · ${acct(x.mint)}</span></div>`).join('')}
-        <p class="inote">${feeOnly ? 'the only SOL that moved in public was the network fee.' : 'money going into or out of the ring is public, with its amount.'}</p></div></div>
+        <p class="inote">${feeOnly ? 'the only SOL that moved in public was the network fee.' : 'these are public account balances, readable by anyone. private balances inside the ring never show up here.'}</p></div></div>
       <div class="sealed"><div><b>inside the ring</b><span>whatever moved between private balances, and every balance after</span></div>${NFA(2.2)}</div>
       <div class="ia"><a class="btn btn-o btn-s" href="${solscan(t.sig)}" target="_blank" rel="noopener">open on solscan ↗</a></div>`;
   }

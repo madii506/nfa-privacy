@@ -112,6 +112,15 @@ function smooth() {
   });
   if (location.hash.length > 1) { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t) setTimeout(() => lenis.scrollTo(t, { offset: -60, immediate: true }), 60); }
 }
+// the nav's white pill slides to whichever link is current
+function navInd() {
+  const nav = $('.nav'); if (!nav) return; const ind = document.createElement('i'); ind.className = 'ind'; ind.setAttribute('aria-hidden', 'true'); nav.prepend(ind); nav.classList.add('js');
+  let cur = null;
+  const place = () => { if (!cur || !cur.offsetParent) { ind.style.opacity = '0'; return; } ind.style.opacity = '1'; ind.style.width = cur.offsetWidth + 'px'; ind.style.transform = `translateX(${cur.offsetLeft}px)`; };
+  nav._set = a => { if (a === cur) return; cur = a; $$('a', nav).forEach(x => x.classList.toggle('on', x === a)); place(); };
+  nav._set($('a.on', nav)); requestAnimationFrame(() => ind.classList.add('ready'));
+  addEventListener('resize', place); document.fonts && document.fonts.ready.then(place);
+}
 export function scrollToEl(el, offset = -90) { if (!el) return; if (lenis) lenis.scrollTo(el, { offset, duration: 1.1 }); else el.scrollIntoView({ block: 'start' }); }
 export function countTo(el, to, fmt = v => num(v, 0), ms = 1300) { if (!el) return; if (to == null || !isFinite(to)) { el.textContent = '—'; return; } if (RM) { el.textContent = fmt(to); return; } const from = +(el.dataset.v || 0), t0 = performance.now(); el.dataset.v = to; const st = now => { const u = clamp((now - t0) / ms), e = 1 - Math.pow(1 - u, 3); el.textContent = fmt(from + (to - from) * e); if (u < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
 export function boot() {
@@ -119,6 +128,9 @@ export function boot() {
   const top = $('.top'), prog = $('.prog'); const onS = () => { top && top.classList.toggle('solid', scrollY > 30); prog && prog.style.setProperty('--p', clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4)); };
   addEventListener('scroll', onS, { passive: true }); onS();
   const path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/'; $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === path));
+  $$('.cbtn').forEach(a => a.classList.toggle('on', path === '/console'));
+  navInd();
+  api('config').then(cf => { const x = $('#xbtn'); if (x && cf.x && /^https:\/\/(x|twitter)\.com\//.test(cf.x)) { x.href = cf.x; x.classList.remove('hide'); } }).catch(() => { });
   const sh = $('.sheet'), mb = $('.menu'); if (mb && sh) { mb.addEventListener('click', () => sh.classList.add('on')); $('.x', sh).addEventListener('click', () => sh.classList.remove('on')); $$('a', sh).forEach(a => a.addEventListener('click', () => sh.classList.remove('on'))); }
   document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) copy(b.dataset.c, 'copied'); const c = e.target.closest('[data-copy]'); if (c) copy(c.parentElement.querySelector('code').textContent, 'copied'); });
   $$('canvas.face').forEach(c => { c._face = face(c, c.dataset.say || 'nfa'); });
