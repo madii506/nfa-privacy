@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
     const ok = sigs.filter(s => !s.err), oldest = sigs.length ? sigs[sigs.length - 1].blockTime : null;
     const within = sec => ok.filter(s => s.blockTime && now - s.blockTime < sec).length;
     const perHour = Array.from({ length: 24 }, (_, i) => { const from = now - (24 - i) * 3600, to = from + 3600; if (!complete && oldest != null && oldest > from) return null; return ok.filter(s => s.blockTime && s.blockTime >= from && s.blockTime < to).length; });
-    cache = { program: L.RING, hour: within(3600), day: within(86400), capped: !complete, perHour, last: ok.slice(0, 8).map(s => ({ sig: s.signature, t: s.blockTime, slot: s.slot })), at: Date.now() }; at = Date.now();
+    cache = { program: L.RING, hour: within(3600), day: within(86400), capped: !complete, perHour, last: ok.slice(0, 8).map(s => ({ sig: s.signature, t: s.blockTime, slot: s.slot })), times: ok.filter(s => s.blockTime && now - s.blockTime < 3600).map(s => s.blockTime), now, at: Date.now() }; at = Date.now();
     L.send(res, 200, cache, CC);
   } catch (e) { L.send(res, 502, { error: String(e.message || e) }); }
 };
