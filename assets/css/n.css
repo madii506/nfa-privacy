@@ -685,3 +685,23 @@ html.lenis,html.lenis body{height:auto}
 @keyframes vtout{to{opacity:0;transform:translateY(-10px)}}
 @keyframes vtin{from{opacity:0;transform:translateY(14px)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* ---------- the nav, round 4: more places, a sliding pill, a console button ---------- */
+.nav{position:relative}
+.nav .ind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:99px;background:#fff;opacity:0;pointer-events:none;z-index:0}
+.nav .ind.ready{transition:transform .55s var(--ease),width .55s var(--ease),opacity .3s}
+.nav a{position:relative;z-index:1;white-space:nowrap}
+.nav.js a.on{background:none;color:var(--ink)}
+.cbtn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:99px;background:#fff;color:var(--ink);font:500 13.5px/1 Text;text-decoration:none;transition:transform .25s var(--ease),box-shadow .25s}
+.cbtn:hover{transform:translateY(-1px);box-shadow:0 10px 26px -12px rgba(255,255,255,.6)}
+.cbtn .ar{transition:transform .25s var(--ease)}
+.cbtn:hover .ar{transform:translateX(3px)}
+.cbtn.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.xbtn{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid var(--lineL);background:rgba(255,255,255,.06);color:#fff;transition:background .2s}
+.xbtn:hover{background:rgba(255,255,255,.14)}
+.sheet a{font-size:clamp(26px,7.4vw,36px)}
+@media (max-width:1240px){.nav a.n2{display:none}}
+@media (max-width:1020px){.nav a.n3{display:none}.cbtn .ar{display:none}}
+@media (max-width:760px){.cbtn{display:none}}
+.top::before{content:"";position:absolute;inset:0 0 -28px 0;background:linear-gradient(rgba(4,6,28,.72),rgba(4,6,28,0));pointer-events:none;z-index:-1;transition:opacity .35s}
+.top.solid::before{opacity:0}
